@@ -1,0 +1,704 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/Common/Breadcrumbs.astro';
+import FormSpamGuard from '../components/Common/FormSpamGuard.astro';
+import FormPrivacyNote from '../components/Common/FormPrivacyNote.astro';
+import { SITE_DATA } from '../data/site';
+
+// JSON-LD を <script> に埋めるための直列化（"</script>" によるHTML脱出を防ぐ。advisor.astro と同じ）
+const toJsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
+
+// よくあるお悩み
+const pains = [
+  {
+    title: '作ったあとも、毎月お金が出ていく',
+    desc: 'サーバー代と保守費が毎月引き落とされ続ける。ほとんど更新していないのに、年間で十万円近く出ていく。',
+  },
+  {
+    title: '作ったきり、誰も見に来ない',
+    desc: '公開すれば検索に出ると思っていた。実際は誰にも見つけてもらえず、何をどう直せばいいのかも分からない。',
+  },
+  {
+    title: '遅い・崩れる・スパムが届く',
+    desc: 'スマホで開くと読み込みが遅く、レイアウトも崩れる。問い合わせフォームには迷惑メールばかり届く。',
+  },
+];
+
+// 従来型CMSと静的サイトの違い（HTMLのフロー図で表現。advisor.astro のパイプライン節と同じ型）
+const flowCms = ['訪問者', 'レンタルサーバー', 'その場でページを組み立てる', '表示'];
+const flowStatic = ['訪問者', '世界中の配信拠点（CDN）', '完成済みのHTMLを渡すだけ', '表示'];
+
+// 維持費の比較（相場は幅で示し、断定しない）
+const costRows = [
+  { item: 'レンタルサーバー代', other: '月 1,000〜1,500円', ours: '0円（契約不要）' },
+  { item: '保守・管理費', other: '月 5,000〜15,000円', ours: '0円（月額サポートは任意）' },
+  { item: 'SSL（暗号化）', other: 'プランにより有料', ours: '0円（標準で込み）' },
+  { item: '独自ドメイン代', other: '年 1,500円前後', ours: '年 1,500円前後（同じ）' },
+];
+
+// 制作プラン
+const buildPlans = [
+  {
+    name: '1ページ',
+    price: '20,000円',
+    unit: '納期の目安 2週間',
+    featured: false,
+    lead: '会社案内を1枚に。名刺やチラシから「詳しくはこちら」とご案内できる状態を作ります。',
+    items: [
+      '事業内容・会社概要・お問い合わせを1ページに集約',
+      'スマホ対応（レスポンシブ）',
+      'スパム対策つきお問い合わせフォーム',
+    ],
+  },
+  {
+    name: 'LP（集客用1ページ）',
+    price: '30,000円',
+    unit: '納期の目安 2週間',
+    featured: false,
+    lead: '問い合わせ・申込を取るための縦長1ページ。「何をどの順で見せるか」の構成からご一緒します。',
+    items: [
+      '構成（訴求の順番）の設計からお手伝い',
+      '広告・SNSからの受け皿として使える作り',
+      'スパム対策つき申込フォーム',
+    ],
+  },
+  {
+    name: '複数ページ',
+    price: '50,000円',
+    unit: '納期の目安 3〜4週間',
+    featured: true,
+    lead: 'トップ・事業内容・会社概要・実績・お問い合わせの5ページ構成。会社のサイトとして一通り揃います。',
+    items: [
+      '5ページ構成（ページ追加はご相談ください）',
+      'お知らせをご自身で更新できる仕組み',
+      '既存サイトからの移行にも対応（転送設定で検索順位に配慮）',
+    ],
+  },
+];
+
+// 制作プランに共通で含むもの / 含まないもの
+const included = [
+  'スマホ・タブレット対応',
+  'スパム対策つきお問い合わせフォーム（ボット判定＋サーバー側検証＋ハニーポットの3段構え）',
+  '独自ドメインの取得サポート・SSL設定',
+  '公開後2週間の無償調整',
+];
+const notIncluded = [
+  '独自ドメイン代（年1,500円前後・お客様名義でご契約いただきます）',
+  '原稿・写真のご用意（原稿の整理からのお手伝いはご相談ください）',
+  'ネットショップ・会員登録・予約システムなどの仕組み（別途お見積り）',
+];
+
+// 月額プラン（このページの主役）
+const monthlyPlans = [
+  {
+    name: 'なし',
+    price: '0円',
+    unit: '作って終わり',
+    featured: false,
+    items: [
+      'サイトはそのまま動き続けます',
+      '維持費はドメイン代のみ',
+      'あとから始めることもできます',
+    ],
+    note: '「とりあえず名刺代わりに1枚あればいい」ならこれで十分です',
+  },
+  {
+    name: 'ライト',
+    price: '月 5,000円',
+    unit: '月次レポート＋改善1箇所',
+    featured: true,
+    items: [
+      '月次レポート（検索からの流入・キーワード・掲載順位・表示速度・来月の打ち手）',
+      '毎月1箇所、レポートで見つかった改善をこちらで実施します',
+      'AI検索（ChatGPTなど）からの流入も計測・対策',
+    ],
+    note: '改善1箇所は30分程度の作業が目安です。ページ新設など大きな追加は別途お見積り',
+  },
+  {
+    name: '育成',
+    price: '月 15,000円',
+    unit: 'ライト＋記事1本',
+    featured: false,
+    items: [
+      'ライトの内容すべて',
+      '記事を毎月1本追加（原稿の作成込み）',
+      '検索で拾われるテーマをレポートの数字から選びます',
+    ],
+    note: '記事を増やすほど、検索から入ってくる入口が増えます（下の実測値をご覧ください）',
+  },
+];
+
+// レポートに載る項目
+const reportItems = [
+  { label: '検索からの流入', desc: 'クリック数・表示回数・クリック率・平均掲載順位を前月比で' },
+  { label: '流入キーワード', desc: '実際に検索された言葉のTOP10と、そのときの順位' },
+  { label: 'AI検索からの流入', desc: 'ChatGPTなど生成AI経由の訪問を分けて計測' },
+  { label: '表示速度', desc: '実際の訪問者の端末で測った表示速度（体感に近い数字）' },
+  { label: '来月の打ち手', desc: '「11〜20位の惜しいキーワード」など、直すべき箇所を具体的に' },
+];
+
+// お約束 / しないこと
+const promises = [
+  'ドメインもCloudflareも、お客様名義で取得します（当方は招待で入るだけです）',
+  'いつでも他社へ移せます。ソース一式をお渡しします',
+  '月額サポートはいつでも解約できます。やめてもサイトは止まりません',
+  'できないことは、契約前にお伝えします',
+];
+const notDo = [
+  '検索順位の保証（順位を決めるのはGoogleで、誰にも保証できません）',
+  '長期の縛り契約・自動更新の落とし穴',
+  '使わないサーバーやツールの契約代行',
+  'ネットショップ・会員機能など、仕組みが必要なサイト（Webシステム開発として別途お見積り）',
+];
+
+// ご利用の流れ
+const flow = [
+  { step: '01', title: '無料サイト診断', desc: '今あるサイトの検索状況・表示速度・改善点を1枚にまとめてお返しします。これから作る方は30分のヒアリングから。' },
+  { step: '02', title: 'お見積り・ご発注', desc: 'ページ数と内容を決めて、金額と納期を確定します。ここまで費用はかかりません。' },
+  { step: '03', title: '構成案のご確認', desc: '「どのページに何を書くか」を先に固めます。作ってから大きく直す手戻りを防ぎます。' },
+  { step: '04', title: '制作・テスト確認', desc: '仮のURLで実物をご確認いただき、文言や配色を調整します。' },
+  { step: '05', title: '独自ドメインで公開', desc: 'ドメイン・SSLの設定を代行して公開。公開後2週間は無償で調整します。' },
+  { step: '06', title: '（任意）月額で育てる', desc: '毎月レポートを見ながら1箇所ずつ直していきます。不要ならここで終わりで大丈夫です。' },
+];
+
+// FAQ（構造化データにもそのまま使う）
+const faqs = [
+  {
+    q: '本当に月額のサーバー代がかからないのですか？',
+    a: 'かかりません。あらかじめ完成させたHTMLを配信する「静的サイト」方式で作り、Cloudflare Pages の無料枠から配信するためです。お客様にご負担いただくのは独自ドメイン代（年1,500円前後）のみで、SSLと世界配信（CDN）は込みです。このサイト自体が同じ構成で運用されています。',
+  },
+  {
+    q: 'WordPressでは作らないのですか？',
+    a: 'ご希望があれば対応します。ただ、維持費・表示速度・セキュリティ（不正アクセス被害の多くは管理画面や古いプラグインが原因です）の観点から、更新頻度がそれほど高くないサイトには静的構成をおすすめしています。お知らせなど更新したい部分には、ご自身で更新できる仕組みを組み込みます。',
+  },
+  {
+    q: '公開後、自分で更新できますか？',
+    a: 'お知らせ・ブログはご自身で更新できる形で納品します（複数ページプラン）。ページの文言修正は公開後2週間の無償調整で対応し、以降はスポット対応か月額サポートをご利用いただけます。',
+  },
+  {
+    q: '他社で作ったサイトでも、月額サポートだけ頼めますか？',
+    a: '承ります。制作をご依頼いただかなくても大丈夫です。ただしサイトの構成によっては計測できる項目が限られる場合があるため、まず無料のサイト診断で「何が見られて、何が直せるか」をお示しします。',
+  },
+  {
+    q: '検索で1位になれますか？',
+    a: '保証はできません。順位を決めるのはGoogleであり、順位を約束する業者があれば疑ってください。当方がお約束するのは「毎月データを見て、直せる箇所を1つ直す」という作業そのものです。レポートには改善した箇所と、その後の数字の動きを毎月記載します。',
+  },
+  {
+    q: '月額サポートをやめたら、サイトはどうなりますか？',
+    a: 'そのまま動き続けます。静的サイトは配信するファイルが完成しているため、保守を止めても止まりません。ドメインもCloudflareもお客様名義なので、他社に引き継ぐことも、しばらく放置してから再開することも自由です。',
+  },
+  {
+    q: '今あるサイトからの引っ越しはできますか？',
+    a: '可能です。ページのURLを維持したまま移行し、変わる場合も転送設定（リダイレクト）を行って検索順位への影響を最小限に抑えます。自社ブログのWordPressからの移行を同じ方式で実施した実績があります。',
+  },
+  {
+    q: '原稿や写真がないのですが、大丈夫ですか？',
+    a: 'お持ちの資料（会社案内・チラシ・既存サイト）をもとに構成案をお作りします。原稿の整理からのお手伝いも可能ですのでご相談ください。写真は、ご用意が難しい場合の代替案もご提案します。',
+  },
+];
+---
+
+<Layout
+  title="ホームページ制作 — 月額0円・20,000円から"
+  description="中小企業・個人事業のホームページ制作。静的サイト（Astro＋Cloudflare）で、レンタルサーバー代も保守費もかからない構成に。制作は20,000円から。育てたい方だけ、月5,000円で毎月1箇所ずつ検索データをもとに改善します。無料サイト診断受付中。"
+>
+
+  {/* 検索結果にQ&Aとして出るための構造化データ。上の faqs 配列をそのまま使うので内容がずれない */}
+  <script type="application/ld+json" is:inline set:html={toJsonLd({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": faqs.map((f) => ({
+      "@type": "Question",
+      "name": f.q,
+      "acceptedAnswer": { "@type": "Answer", "text": f.a },
+    })),
+  })} />
+
+  <Breadcrumbs items={[{ label: 'ホームページ制作' }]} />
+
+  {/* 1. ファーストビュー */}
+  <section class="relative bg-slate-900 overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none">
+      <div class="absolute inset-0 md:hidden bg-[radial-gradient(ellipse_at_top_left,rgba(37,99,235,0.25),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(6,182,212,0.18),transparent_55%)]"></div>
+      <div class="hidden md:block absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-blue-600 rounded-full blur-[120px] opacity-40"></div>
+      <div class="hidden md:block absolute bottom-[-20%] right-[-10%] w-[400px] h-[400px] bg-cyan-500 rounded-full blur-[100px] opacity-30"></div>
+      <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-10"></div>
+    </div>
+
+    <div class="container mx-auto px-6 py-20 md:py-28 relative z-10 max-w-5xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-300 text-sm font-mono">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+        </span>
+        ホームページ制作・運用
+      </div>
+
+      <h1 class="mt-8 text-3xl md:text-5xl font-black leading-tight tracking-tight text-white">
+        ホームページに、<br class="hidden md:block" />
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">毎月払い続ける費用はいりません。</span>
+      </h1>
+
+      <p class="mt-6 text-slate-300 text-lg leading-relaxed max-w-2xl">
+        制作は<strong class="text-white">20,000円から</strong>。レンタルサーバー代も保守費もかかりません（ドメイン代・年1,500円前後のみ）。
+        育てたい方だけ、<strong class="text-white">月5,000円で毎月1箇所ずつ</strong>検索データをもとに改善します。
+        やめても、サイトは止まりません。
+      </p>
+
+      <div class="mt-10 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <a href="#contact" class="px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold rounded-full shadow-lg shadow-blue-900/50 hover:shadow-xl transition-all transform hover:-translate-y-0.5">
+          無料でサイト診断を申し込む
+        </a>
+        <a href="#price" class="px-8 py-4 border border-slate-600 text-slate-200 font-bold rounded-full hover:border-cyan-400 hover:text-cyan-300 transition-colors">
+          料金を見る
+        </a>
+      </div>
+
+      <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400 font-bold">
+        <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span>制作例＝いまご覧のこのサイト</li>
+        <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span>ドメインもサーバーもお客様名義</li>
+        <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span>検索順位の保証はしません</li>
+      </ul>
+    </div>
+  </section>
+
+  {/* 2. 共感（あるあるお悩み） */}
+  <section class="relative py-20 md:py-28 bg-slate-950 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <span class="watermark top-4 -right-6" aria-hidden="true">PROBLEM</span>
+    <div class="container mx-auto px-6 max-w-5xl relative z-10">
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Problem</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white">ホームページで、こうなっていませんか</h2>
+
+      <div class="mt-12 grid md:grid-cols-3 gap-6">
+        {pains.map((pain) => (
+          <div class="bg-slate-900/70 rounded-xl border border-slate-700/60 p-7">
+            <h3 class="text-lg font-bold text-white leading-snug">{pain.title}</h3>
+            <p class="mt-4 text-slate-400 text-sm leading-relaxed">{pain.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      <p class="mt-10 text-slate-300 text-lg leading-relaxed">
+        どれも、<strong class="text-white">作り方と、作ったあとの関わり方</strong>で変わります。
+        順番にご説明します。
+      </p>
+    </div>
+  </section>
+
+  {/* 3. なぜ月額がかからないのか（仕組み） */}
+  <section class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <span class="watermark top-4 -left-6" aria-hidden="true">HOW</span>
+    <div class="container mx-auto px-6 max-w-5xl relative z-10">
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">How it works</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white">なぜ、月額サーバー代がかからないのか</h2>
+
+      <p class="mt-8 text-slate-300 text-lg leading-relaxed max-w-3xl">
+        ページの「作り方」が違うからです。専門用語は1つだけ覚えていただければ十分です——<strong class="text-white">静的サイト</strong>。
+        あらかじめ完成させたページを配るだけの方式です。
+      </p>
+
+      <div class="mt-10 space-y-6">
+        <div class="bg-slate-950/60 rounded-2xl border border-slate-700/60 p-6 md:p-8">
+          <p class="font-mono text-slate-400 text-sm tracking-widest mb-6">従来型（WordPressなど）</p>
+          <ol class="flex flex-col md:flex-row md:items-center gap-3 md:gap-2">
+            {flowCms.map((step, i) => (
+              <li class="contents">
+                <span class="flex-1 block bg-slate-800/70 border border-slate-600/60 rounded-lg px-4 py-3 text-center text-slate-200 font-bold text-sm">{step}</span>
+                {i < flowCms.length - 1 && (
+                  <span aria-hidden="true" class="text-slate-500 text-center rotate-90 md:rotate-0 shrink-0 font-black">→</span>
+                )}
+              </li>
+            ))}
+          </ol>
+          <p class="mt-6 text-slate-400 text-sm leading-relaxed">
+            訪問のたびにサーバーがページを組み立てます。だから<strong class="text-slate-200">サーバー契約が要り</strong>、部品（プラグイン）の更新が要り、管理画面が攻撃の入口になります。保守費はこの手間に対する費用です。
+          </p>
+        </div>
+
+        <div class="bg-slate-950/80 rounded-2xl border border-cyan-500/40 p-6 md:p-8">
+          <p class="font-mono text-cyan-400 text-sm tracking-widest mb-6">静的サイト（当方の標準）</p>
+          <ol class="flex flex-col md:flex-row md:items-center gap-3 md:gap-2">
+            {flowStatic.map((step, i) => (
+              <li class="contents">
+                <span class="flex-1 block bg-slate-800/70 border border-cyan-500/30 rounded-lg px-4 py-3 text-center text-slate-100 font-bold text-sm">{step}</span>
+                {i < flowStatic.length - 1 && (
+                  <span aria-hidden="true" class="text-cyan-500 text-center rotate-90 md:rotate-0 shrink-0 font-black">→</span>
+                )}
+              </li>
+            ))}
+          </ol>
+          <p class="mt-6 text-slate-400 text-sm leading-relaxed">
+            完成したページを配るだけなので、<strong class="text-slate-200">サーバー契約が要りません</strong>。組み立てる処理がないぶん表示が速く、乗っ取られる管理画面もありません。
+          </p>
+        </div>
+      </div>
+
+      {/* 維持費の比較表。相場は幅で示し、構成によって異なる旨を明記する。
+          スマホでは横スクロールにせず行ごとのカードに組み替える
+          （横スクロールだと肝心の「weassist＝0円」列が画面外に隠れてしまうため） */}
+      <div class="mt-12">
+        <table class="cost-table w-full text-left border-collapse">
+          <caption class="sr-only">一般的なレンタルサーバー構成と当方の静的サイト構成の維持費比較</caption>
+          <thead>
+            <tr class="border-b border-slate-700">
+              <th scope="col" class="py-4 pr-4 text-slate-400 font-bold text-sm">毎月・毎年かかるもの</th>
+              <th scope="col" class="py-4 px-4 text-slate-400 font-bold text-sm">一般的な構成</th>
+              <th scope="col" class="py-4 pl-4 text-cyan-300 font-bold text-sm">weassistの静的サイト</th>
+            </tr>
+          </thead>
+          <tbody>
+            {costRows.map((row) => (
+              <tr class="border-b border-slate-800">
+                <th scope="row" class="py-4 pr-4 text-slate-200 font-bold text-sm text-left">{row.item}</th>
+                <td data-label="一般的な構成" class="py-4 px-4 text-slate-400 text-sm">{row.other}</td>
+                <td data-label="weassist" class="py-4 pl-4 text-white font-bold text-sm">{row.ours}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-slate-400 text-xs leading-relaxed">
+        ※「一般的な構成」はレンタルサーバー＋CMS＋保守契約を想定した一般的な価格帯です。契約先やプランによって異なります。
+      </p>
+    </div>
+  </section>
+
+  {/* 4. 実物（このサイト自体が制作例） */}
+  <section class="relative py-20 md:py-28 bg-slate-950 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <span class="watermark top-4 -right-6" aria-hidden="true">PROOF</span>
+    <div class="container mx-auto px-6 max-w-5xl relative z-10">
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Proof</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white">制作例は、いまご覧のこのサイトです</h2>
+
+      <p class="mt-8 text-slate-300 text-lg leading-relaxed max-w-3xl">
+        デザインも、表示の速さも、フォームのスパム対策も、このページと同じ構成で作られています。
+        カタログではなく、実際に動いているものでご判断ください。
+      </p>
+
+      <div class="mt-10 grid md:grid-cols-3 gap-6">
+        <div class="bg-slate-900/70 rounded-xl border border-slate-700/60 p-8 text-center">
+          <p class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">1.39秒</p>
+          <p class="mt-4 text-slate-200 font-bold leading-relaxed">主要な内容が表示されるまで</p>
+          <p class="mt-3 text-slate-400 text-xs leading-relaxed">2026年8月・実際の訪問者の端末で計測（Cloudflare Web Analytics）</p>
+        </div>
+        <div class="bg-slate-900/70 rounded-xl border border-slate-700/60 p-8 text-center">
+          <p class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">5,885件</p>
+          <p class="mt-4 text-slate-200 font-bold leading-relaxed">1か月に遮断した<br />不審なアクセス</p>
+          {/* 「スパムが0件だった」は記録で裏が取れないため書かない。遮断数という実測値と、
+              同じ仕組みがフォームにも入っているという事実だけを述べる */}
+          <p class="mt-3 text-slate-400 text-xs leading-relaxed">2026年8月・Cloudflareによる遮断数。お問い合わせフォームにも同じ仕組みが入っています</p>
+        </div>
+        <div class="bg-slate-900/70 rounded-xl border border-slate-700/60 p-8 text-center">
+          <p class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">0円</p>
+          <p class="mt-4 text-slate-200 font-bold leading-relaxed">このサイトの<br />月額サーバー費</p>
+          <p class="mt-3 text-slate-400 text-xs leading-relaxed">2026年7月にレンタルサーバーを解約し、固定費をドメイン代のみにしました</p>
+        </div>
+      </div>
+
+      <div class="mt-10 text-center">
+        <a href="/works/weassist-site" class="inline-flex items-center gap-2 px-6 py-3 border border-cyan-500/40 text-cyan-300 font-bold rounded-full hover:bg-cyan-500/10 transition-colors">
+          このサイトの制作事例を見る →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* 5. 月額プラン（このページの主役） */}
+  <section class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <span class="watermark top-4 -left-6" aria-hidden="true">GROWTH</span>
+    <div class="container mx-auto px-6 max-w-6xl relative z-10">
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">After launch</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white">作ったあと、どうするか</h2>
+
+      <p class="mt-8 text-slate-300 text-lg leading-relaxed max-w-3xl">
+        ホームページは、公開した日がいちばん見られていない状態です。
+        とはいえ、送られてくるだけのレポートは読まれずに終わります。だから当方が月額でお売りするのは、紙ではなく
+        <strong class="text-white">「毎月1箇所、こちらで直す」という作業そのもの</strong>です。
+      </p>
+
+      <div class="mt-12 grid md:grid-cols-3 gap-6 items-stretch">
+        {monthlyPlans.map((plan) => (
+          <div class={`relative rounded-2xl p-8 flex flex-col border ${plan.featured ? 'bg-slate-950/80 border-cyan-500/50 shadow-2xl shadow-cyan-950/40' : 'bg-slate-950/50 border-slate-700/60'}`}>
+            {plan.featured && (
+              <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs font-bold rounded-full whitespace-nowrap">おすすめ</span>
+            )}
+            <h3 class="text-xl font-bold text-white">{plan.name}</h3>
+            <p class="mt-4 text-3xl font-black text-white">{plan.price}</p>
+            <p class="mt-1 text-slate-400 text-sm font-bold">{plan.unit}</p>
+            <ul class="mt-6 space-y-3 grow">
+              {plan.items.map((item) => (
+                <li class="flex gap-2 text-slate-300 text-sm leading-relaxed">
+                  <span class="text-cyan-400 shrink-0">✓</span>{item}
+                </li>
+              ))}
+            </ul>
+            <p class="mt-6 pt-4 border-t border-slate-700/60 text-slate-400 text-xs leading-relaxed">{plan.note}</p>
+          </div>
+        ))}
+      </div>
+
+      <p class="mt-8 text-slate-400 text-sm leading-relaxed">
+        月額はいつでも解約できます。解約してもサイトは止まりません。他社で作られたサイトでも、月額サポートだけのご契約を承ります。
+      </p>
+
+      {/* レポートの中身 */}
+      <div class="mt-16 bg-slate-950/60 rounded-2xl border border-slate-700/60 p-8 md:p-10">
+        <h3 class="text-xl md:text-2xl font-bold text-white">レポートに載るもの</h3>
+        <p class="mt-4 text-slate-400 leading-relaxed">
+          当方が自社サイトで毎月動かしているものと、同じ仕組みです。自分が使っていないものはお売りしません。
+        </p>
+        <dl class="mt-8 space-y-5">
+          {reportItems.map((item) => (
+            <div class="flex flex-col md:flex-row md:gap-6 border-b border-slate-800 pb-5 last:border-0 last:pb-0">
+              <dt class="md:w-1/3 text-slate-100 font-bold shrink-0">{item.label}</dt>
+              <dd class="md:w-2/3 mt-1 md:mt-0 text-slate-400 text-sm leading-relaxed">{item.desc}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      {/* 記事が効く根拠を自社の実測値で示す（育成プランの裏づけ） */}
+      <div class="mt-10 bg-blue-500/10 border border-blue-500/20 rounded-xl p-6 md:p-8">
+        <p class="text-slate-200 leading-relaxed">
+          <strong class="text-white">サイトを作っただけでは、検索から人は来ません。</strong>
+          当社サイトの2026年8月の実測では、Google検索経由の訪問のうち<strong class="text-white">97%が記事ページ</strong>からで、
+          会社案内のページから入ってきた人は3%でした。会社案内は「見つけたあとに読むもの」で、見つけてもらう入口は記事が作ります。
+          だから月額プランの上位で、記事を1本ずつ増やしていきます。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {/* 6. 制作料金 */}
+  <section id="price" class="relative py-20 md:py-28 bg-slate-950 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <span class="watermark top-4 -right-6" aria-hidden="true">PRICE</span>
+    <div class="container mx-auto px-6 max-w-6xl relative z-10">
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Price</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white">制作料金</h2>
+      <p class="mt-4 text-slate-400 font-bold">すべて税別。追加料金は、お見積り時にすべてお出しします。</p>
+
+      <div class="mt-12 grid md:grid-cols-3 gap-6 items-stretch">
+        {buildPlans.map((plan) => (
+          <div class={`relative rounded-2xl p-8 flex flex-col border ${plan.featured ? 'bg-slate-900/80 border-cyan-500/50 shadow-2xl shadow-cyan-950/40' : 'bg-slate-900/50 border-slate-700/60'}`}>
+            {plan.featured && (
+              <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs font-bold rounded-full whitespace-nowrap">会社サイトならこれ</span>
+            )}
+            <h3 class="text-xl font-bold text-white">{plan.name}</h3>
+            <p class="mt-4 text-4xl font-black text-white">{plan.price}</p>
+            <p class="mt-1 text-slate-400 text-sm font-bold">{plan.unit}</p>
+            <p class="mt-5 text-slate-300 text-sm leading-relaxed">{plan.lead}</p>
+            <ul class="mt-5 space-y-3 grow">
+              {plan.items.map((item) => (
+                <li class="flex gap-2 text-slate-300 text-sm leading-relaxed">
+                  <span class="text-cyan-400 shrink-0">✓</span>{item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-12 grid md:grid-cols-2 gap-6">
+        <div class="bg-slate-900/70 rounded-xl border border-cyan-500/30 p-8">
+          <h3 class="text-lg font-bold text-cyan-300 mb-6">どのプランにも含まれるもの</h3>
+          <ul class="space-y-4">
+            {included.map((item) => (
+              <li class="flex gap-3 text-slate-200 text-sm leading-relaxed"><span class="text-cyan-400 shrink-0">✓</span>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div class="bg-slate-900/70 rounded-xl border border-slate-700/60 p-8">
+          <h3 class="text-lg font-bold text-slate-300 mb-6">別途いただくもの・対象外</h3>
+          <ul class="space-y-4">
+            {notIncluded.map((item) => (
+              <li class="flex gap-3 text-slate-400 text-sm leading-relaxed"><span class="text-slate-400 shrink-0">＋</span>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* 7. お約束・しないこと */}
+  <section class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <span class="watermark top-4 -left-6" aria-hidden="true">PROMISE</span>
+    <div class="container mx-auto px-6 max-w-5xl relative z-10">
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Promise</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white">お約束すること、しないこと</h2>
+      <p class="mt-4 text-slate-400 font-bold">ホームページは、作った会社に縛られやすい買い物です。そうならない形でお渡しします。</p>
+
+      <div class="mt-12 grid md:grid-cols-2 gap-6">
+        <div class="bg-slate-950/60 rounded-xl border border-cyan-500/30 p-8">
+          <h3 class="text-lg font-bold text-cyan-300 mb-6">お約束すること</h3>
+          <ul class="space-y-4">
+            {promises.map((item) => (
+              <li class="flex gap-3 text-slate-200 leading-relaxed"><span class="text-cyan-400 shrink-0">✓</span>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div class="bg-slate-950/60 rounded-xl border border-slate-700/60 p-8">
+          <h3 class="text-lg font-bold text-slate-300 mb-6">しないこと</h3>
+          <ul class="space-y-4">
+            {notDo.map((item) => (
+              <li class="flex gap-3 text-slate-400 leading-relaxed"><span class="text-slate-400 shrink-0">✕</span>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* 8. ご利用の流れ */}
+  <section class="relative py-20 md:py-28 bg-slate-950 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <span class="watermark top-4 -right-6" aria-hidden="true">FLOW</span>
+    <div class="container mx-auto px-6 max-w-6xl relative z-10">
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Flow</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white">ご利用の流れ</h2>
+
+      <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {flow.map((item) => (
+          <div class="bg-slate-900/60 rounded-xl border border-slate-700/60 p-6">
+            <p class="font-mono text-cyan-400 text-2xl font-black">{item.step}</p>
+            <h3 class="mt-3 text-lg font-bold text-white">{item.title}</h3>
+            <p class="mt-3 text-slate-400 text-sm leading-relaxed">{item.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* 9. FAQ */}
+  <section class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <span class="watermark top-4 -left-6" aria-hidden="true">FAQ</span>
+    <div class="container mx-auto px-6 max-w-4xl relative z-10">
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">FAQ</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white">よくあるご質問</h2>
+
+      <div class="mt-12 space-y-4">
+        {faqs.map((faq) => (
+          <details class="group bg-slate-950/60 rounded-xl border border-slate-700/60 overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 px-6 py-5 cursor-pointer list-none text-white font-bold leading-snug">
+              <span><span class="text-cyan-400 font-mono mr-3">Q.</span>{faq.q}</span>
+              <span class="text-cyan-400 shrink-0 transition-transform duration-300 group-open:rotate-45 text-xl font-light" aria-hidden="true">＋</span>
+            </summary>
+            <p class="px-6 pb-6 text-slate-400 leading-relaxed"><span class="text-slate-400 font-mono mr-3">A.</span>{faq.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* 10. クロージングCTA + フォーム */}
+  <section id="contact" class="relative py-20 md:py-28 bg-slate-950 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <div class="absolute inset-0 pointer-events-none">
+      <div class="hidden md:block absolute bottom-[-20%] left-[-10%] w-[400px] h-[400px] bg-blue-600 rounded-full blur-[120px] opacity-30"></div>
+    </div>
+    <div class="container mx-auto px-6 max-w-2xl relative z-10">
+      <div class="text-center mb-12">
+        <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Free Check</span>
+        <h2 class="text-3xl md:text-4xl font-black text-white leading-snug">まずは無料で、<br class="md:hidden" />サイト診断から</h2>
+        <p class="mt-6 text-slate-300 leading-relaxed">
+          すでにサイトをお持ちの方には、検索での見られ方・表示速度・直せる箇所を<strong class="text-white">1枚にまとめてお返しします</strong>（無料）。
+          これから作る方は、30分のご相談から。どちらも売り込みはしません。
+        </p>
+      </div>
+
+      {/* 送信先はPages Function（/api/contact）。Turnstile検証を通ったものだけFormspreeへ転送される */}
+      <form action="/api/contact" method="POST" class="space-y-6 bg-slate-900/70 p-8 rounded-xl border border-slate-700/60 shadow-2xl shadow-blue-950/30">
+        {/* contactページと同じFormspreeを共用。どのページ経由かを見分けるためのフラグ */}
+        <input type="hidden" name="form_source" value="homepage-lp" />
+        <input type="hidden" name="_subject" value="【HP制作LP】サイト診断・制作のご相談" />
+
+        <div>
+          <label for="company" class="block text-sm font-bold text-slate-300 mb-2">会社名・屋号</label>
+          <input type="text" name="company" id="company" required class="w-full px-4 py-3 rounded-lg bg-slate-800/70 text-white border border-slate-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 outline-none transition-all" />
+        </div>
+
+        <div>
+          <label for="name" class="block text-sm font-bold text-slate-300 mb-2">お名前</label>
+          <input type="text" name="name" id="name" required class="w-full px-4 py-3 rounded-lg bg-slate-800/70 text-white border border-slate-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 outline-none transition-all" />
+        </div>
+
+        <div>
+          <label for="email" class="block text-sm font-bold text-slate-300 mb-2">メールアドレス</label>
+          <input type="email" name="email" id="email" required class="w-full px-4 py-3 rounded-lg bg-slate-800/70 text-white border border-slate-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 outline-none transition-all" />
+        </div>
+
+        <div>
+          <label for="message" class="block text-sm font-bold text-slate-300 mb-2">ご相談内容 <span class="text-slate-400 font-normal">（任意・一言でOKです）</span></label>
+          <textarea name="message" id="message" rows="4" class="w-full px-4 py-3 rounded-lg bg-slate-800/70 text-white border border-slate-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 outline-none transition-all" placeholder="例: 10年前に作ったサイトの保守費が毎月かかっている。診断してほしい（今のURLもご記入いただけると助かります）"></textarea>
+        </div>
+
+        <FormSpamGuard />
+
+        <FormPrivacyNote />
+
+        <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold py-4 rounded-lg shadow-lg shadow-blue-900/50 hover:shadow-xl transition-all transform hover:-translate-y-0.5">
+          無料サイト診断を申し込む（1営業日以内にご返信）
+        </button>
+      </form>
+
+      <p class="mt-6 text-center text-slate-400 text-sm">
+        {/* email_off: Cloudflareのメール難読化を無効化（View Transitions遷移後にデコードが再実行されず、リンクが壊れるため） */}
+        メールでのお問い合わせも受け付けています: <Fragment set:html={`<!--email_off--><a href="mailto:${SITE_DATA.email}" class="text-cyan-400 hover:text-cyan-300">${SITE_DATA.email}</a><!--/email_off-->`} />
+      </p>
+    </div>
+  </section>
+
+</Layout>
+
+<style>
+  /* 維持費の比較表をスマホでは「行＝カード」に組み替える。
+     横スクロール表にすると、いちばん見せたい右端（weassist＝0円）が画面外に隠れてしまうため。
+     md（768px）以上は通常の表に戻す */
+  @media (max-width: 767px) {
+    .cost-table thead {
+      /* 見出し行は各セルの data-label で代替する（画面から消すだけで読み上げ順は崩さない） */
+      display: none;
+    }
+
+    .cost-table tr {
+      display: block;
+      margin-bottom: 0.75rem;
+      padding: 1rem 1.25rem;
+      border: 1px solid rgb(51 65 85 / 0.6); /* slate-700/60 */
+      border-radius: 0.75rem;
+      background: rgb(2 6 23 / 0.5); /* slate-950/50 */
+    }
+
+    .cost-table th[scope='row'] {
+      display: block;
+      padding: 0 0 0.5rem;
+    }
+
+    .cost-table td {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.375rem 0;
+    }
+
+    .cost-table td::before {
+      content: attr(data-label);
+      flex-shrink: 0;
+      font-weight: 700;
+      font-size: 0.75rem;
+      color: rgb(148 163 184); /* slate-400 */
+    }
+
+    .cost-table td[data-label='weassist']::before {
+      color: rgb(103 232 249); /* cyan-300 */
+    }
+  }
+</style>

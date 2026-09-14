@@ -7,6 +7,12 @@ body {
   @apply bg-slate-950;
 }
 
+/* ページ内リンク（#price など）の着地点がヘッダー（h-20 = 80px）の下に隠れないようにする。
+   固定ヘッダーの高さぶん、スクロール位置を手前で止める */
+html {
+  scroll-padding-top: 5rem;
+}
+
 /* セクション背景の巨大透かしタイポグラフィ（テキストのみ = iOS安全）。
    親セクションに relative + overflow-hidden が必要 */
 .watermark {

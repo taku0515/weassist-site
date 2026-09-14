@@ -195,6 +195,36 @@ const flow = [
     </div>
   </section>
 
+  {/* 「システム開発ほどではないが、まずサイトが要る」層の受け皿。
+      記載は /homepage の料金・内容と一致させること */}
+  <section class="relative py-16 md:py-20 bg-slate-950 overflow-hidden border-t border-slate-800/60">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <div class="container mx-auto px-6 max-w-5xl relative z-10">
+      <div class="rounded-3xl bg-gradient-to-br from-cyan-500 via-blue-600 to-cyan-500 p-px shadow-2xl shadow-blue-950/40">
+        <div class="rounded-3xl bg-slate-900 p-8 md:p-10 flex flex-col md:flex-row md:items-center gap-8">
+          <div class="grow">
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-sm font-mono">
+              ホームページ制作
+            </span>
+            <h2 class="mt-4 text-2xl md:text-3xl font-bold text-white leading-snug">
+              月額サーバー費<span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">0円</span>の、ホームページ制作も承ります
+            </h2>
+            <p class="mt-4 text-slate-400 leading-relaxed">
+              静的サイト（Astro＋Cloudflare）で作るため、レンタルサーバーの契約が不要です。制作は20,000円から。
+              育てたい方だけ、月5,000円で毎月1箇所ずつ検索データをもとに改善します。
+            </p>
+          </div>
+          <a
+            href="/homepage"
+            class="shrink-0 inline-block px-8 py-4 bg-white text-slate-900 font-bold rounded-full shadow-lg text-center transition-all md:hover:bg-cyan-50 md:hover:-translate-y-1"
+          >
+            料金・内容を見る →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   {/* 受託開発を検討しに来た人が、月額の伴走という選択肢にも気づけるようにする導線。
       記載は /advisor の料金・内容と一致させること */}
   <section class="relative py-16 md:py-20 bg-slate-950 overflow-hidden border-t border-slate-800/60">

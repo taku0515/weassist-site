@@ -8,6 +8,7 @@ const navItems = [
   // 同じリンク先を指すフッターとパンくずの表記もこれに合わせること
   { label: "TOP", href: "/" },
   { label: "事業内容", href: "/services" },
+  { label: "HP制作", href: "/homepage" },
   { label: "AI顧問", href: "/advisor" },
   { label: "会社紹介", href: "/company" },
   { label: "実績", href: "/works" },
@@ -38,8 +39,10 @@ const logoText = SITE_DATA.nameEn?.replace(' Inc.', '') || SITE_DATA.name;
       <span class="text-cyan-400">.</span>
     </a>
 
+    {/* 項目が8つ＋Contactボタンあるため、md（768px）では gap を詰めないと横にはみ出す。
+        広い画面だけ本来の間隔に戻す */}
     <nav class="hidden md:block">
-      <ul class="flex items-center gap-8">
+      <ul class="flex items-center gap-4 lg:gap-8">
         {navItems.map((item) => (
           <li>
             <a href={item.href} class="text-sm font-bold text-slate-200 hover:text-cyan-300 transition-colors">
