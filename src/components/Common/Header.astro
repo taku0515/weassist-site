@@ -7,9 +7,10 @@ const navItems = [
   // 「ホ」と「ム」の大きさが揃わないため、ラテン文字の「TOP」にしている。
   // 同じリンク先を指すフッターとパンくずの表記もこれに合わせること
   { label: "TOP", href: "/" },
+  // HP制作（/homepage）とAI顧問（/advisor）はナビに置かない。
+  // どちらも「事業内容」から入ってもらう（/services のカードとバンドに入口がある）。
+  // フッターのServicesには残してある
   { label: "事業内容", href: "/services" },
-  { label: "HP制作", href: "/homepage" },
-  { label: "AI顧問", href: "/advisor" },
   { label: "会社紹介", href: "/company" },
   { label: "実績", href: "/works" },
   { label: "お知らせ", href: "/news" },
@@ -39,10 +40,8 @@ const logoText = SITE_DATA.nameEn?.replace(' Inc.', '') || SITE_DATA.name;
       <span class="text-cyan-400">.</span>
     </a>
 
-    {/* 項目が8つ＋Contactボタンあるため、md（768px）では gap を詰めないと横にはみ出す。
-        広い画面だけ本来の間隔に戻す */}
     <nav class="hidden md:block">
-      <ul class="flex items-center gap-4 lg:gap-8">
+      <ul class="flex items-center gap-8">
         {navItems.map((item) => (
           <li>
             <a href={item.href} class="text-sm font-bold text-slate-200 hover:text-cyan-300 transition-colors">
