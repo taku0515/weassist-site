@@ -43,8 +43,16 @@ const reasons = [
   },
 ];
 
-// 提供サービス（イラストは services ページと共通）
+// 提供サービス（イラストは services ページと共通）。
+// 並びは /services と揃えること。先頭のホームページ制作だけ専用ページへ直接送る
 const topServices = [
+  {
+    title: 'ホームページ制作',
+    desc: 'レンタルサーバーの契約がいらない静的サイトで制作します。維持費はドメイン代だけ。制作20,000円から、公開後に育てる月額プランも選べます。',
+    image: '/illustrations/service-hp.webp',
+    href: '/homepage',
+    color: 'text-cyan-600',
+  },
   {
     title: 'システム開発',
     desc: '業務効率化システムから、BtoC向けのWebアプリケーションまで。最新のフレームワークを用いた拡張性の高い開発を行います。',
