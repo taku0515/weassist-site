@@ -24,6 +24,15 @@ const trail: Crumb[] = [{ label: 'TOP', href: '/' }, ...items];
 
 const abs = (path: string) => new URL(path, import.meta.env.SITE).href;
 
+/**
+ * JSON-LD を <script> の中に埋めるための直列化。
+ * JSON.stringify は "<" をエスケープしないため、データに "</script>" が含まれると
+ * スクリプトブロックを閉じてHTMLへ脱出できてしまう（診断 [L-2]）。
+ * "<" を < にすればJSONとしては同値のまま脱出を防げる。
+ * ここは記事タイトル（Markdownのフロントマター）が入るため必ず通すこと。
+ */
+const toJsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
+
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -56,4 +65,4 @@ const breadcrumbSchema = {
   </div>
 </nav>
 
-<script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbSchema)} />
+<script type="application/ld+json" is:inline set:html={toJsonLd(breadcrumbSchema)} />

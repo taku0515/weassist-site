@@ -5,6 +5,9 @@ import FormSpamGuard from '../components/Common/FormSpamGuard.astro';
 import FormPrivacyNote from '../components/Common/FormPrivacyNote.astro';
 import { SITE_DATA } from '../data/site';
 
+// JSON-LD を <script> に埋めるための直列化（"</script>" によるHTML脱出を防ぐ）
+const toJsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
+
 // よくあるお悩み（実態調査の懸念事項をそのまま言語化）
 const pains = [
   {
@@ -133,8 +136,10 @@ const faqs = [
   description="「AIを使いたいが何から始めればいいか分からない」を、月額3万円からの伴走顧問で解消。毎朝AIだけで自動運営される会社を実際に運営する代表が、御社に合う最初の一歩から定着まで伴走します。30分無料相談受付中。"
 >
 
-  {/* 検索結果にQ&Aとして出るための構造化データ。上の faqs 配列をそのまま使うので内容がずれない */}
-  <script type="application/ld+json" set:html={JSON.stringify({
+  {/* 検索結果にQ&Aとして出るための構造化データ。上の faqs 配列をそのまま使うので内容がずれない。
+      直列化で "<" を < にしているのは、JSON.stringify が "</script>" を
+      エスケープせずHTMLへ脱出できてしまうため（診断 [L-2]） */}
+  <script type="application/ld+json" set:html={toJsonLd({
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": faqs.map((f) => ({

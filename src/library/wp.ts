@@ -16,6 +16,16 @@ export type BlogPost = {
 
 const BLOG_ORIGIN = 'https://web.weassist.jp/';
 
+/** ブログ側が汚染された場合に長文を流し込まれないための上限 */
+const MAX_TITLE_LENGTH = 120;
+
+/**
+ * ビルドを外部サイトの応答待ちで止めないためのタイムアウト（診断 [L-8]）。
+ * Node の fetch は既定タイムアウトを持たないため、接続は張れるが応答が返らない
+ * 状態になるとビルドが無限に待ち、デプロイがタイムアウトで失敗する。
+ */
+const FETCH_TIMEOUT_MS = 5000;
+
 /** HTMLエンティティの最小デコード表（WordPressのタイトルで実際に出るもの） */
 const ENTITIES: Record<string, string> = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
@@ -38,7 +48,10 @@ function toPlainTitle(raw: string): string {
       }
       return ENTITIES[ent] ?? whole;
     })
-    .trim();
+    .trim()
+    // ブログ側が乗っ取られた場合、トップページに長文の「お知らせ」を書かれて
+    // 自社サイトの信用を借りたなりすましに使われうるため長さを制限する（診断 [M-2]）
+    .slice(0, MAX_TITLE_LENGTH);
 }
 
 /** javascript: 等のスキームを弾くため、自ブログ配下のURLのみ通す */
@@ -51,7 +64,7 @@ const REST_URL =
 const FEED_URL = 'https://web.weassist.jp/feed/';
 
 async function fromRestApi(): Promise<BlogPost[]> {
-  const res = await fetch(REST_URL);
+  const res = await fetch(REST_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`REST HTTP ${res.status}`);
   const posts = (await res.json()) as any[];
   return posts
@@ -65,7 +78,7 @@ async function fromRestApi(): Promise<BlogPost[]> {
 
 /** RSS(XML)を依存ライブラリなしで軽量にパースする */
 async function fromRssFeed(): Promise<BlogPost[]> {
-  const res = await fetch(FEED_URL);
+  const res = await fetch(FEED_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`RSS HTTP ${res.status}`);
   const xml = await res.text();
 

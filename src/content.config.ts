@@ -26,7 +26,14 @@ const works = defineCollection({
     tech: z.array(z.string()), // 技術タグ
     date: z.coerce.date(), // 並び順用（新しい順）
     accent: z.enum(['blue', 'purple', 'emerald', 'cyan', 'amber', 'rose']).default('blue'), // カードの色
-    image: z.string().optional(), // 実物スクリーンショット（public/works/ 配下、機密はダミー化済みのもののみ）
+    // 実物スクリーンショット（public/works/ 配下、機密はダミー化済みのもののみ）。
+    // この値は imageSize.ts がそのままファイルパスに使うため、public/ の外へ出られないよう
+    // ここで形を縛る（先頭スラッシュ必須・空セグメント不可・".." を含まない）。診断 [L-9]
+    image: z
+      .string()
+      .regex(/^\/(?:[\w\-.]+\/)*[\w\-.]+$/, 'public/ 配下の絶対パスで指定してください（例: /works/foo.webp）')
+      .refine((s) => !s.split('/').includes('..'), '".." は使えません')
+      .optional(),
     featured: z.boolean().default(false), // トップページに掲載するか
     draft: z.boolean().default(false),
   }),

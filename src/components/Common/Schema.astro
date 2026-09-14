@@ -4,9 +4,14 @@ import { SITE_DATA } from '../../data/site';
 // SITE は末尾スラッシュ付き（'https://weassist.jp/'）。
 // 文字列連結すると `//favicon.svg` のような二重スラッシュになるため、必ず new URL で組み立てる。
 const abs = (path: string) => new URL(path, import.meta.env.SITE).href;
+
+// JSON.stringify は "<" をエスケープせず "</script>" でHTMLへ脱出できるため、
+// <script> に埋める直列化は必ずこれを通す（診断 [L-2]）。
+// 現状の値はすべて site.ts の定数だが、将来外部由来の値を足したときの保険
+const toJsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
 ---
 
-<script type="application/ld+json" set:html={JSON.stringify({
+<script type="application/ld+json" set:html={toJsonLd({
   "@context": "https://schema.org",
   // weassist は個人事業のため Corporation（法人）は使わない。
   // LocalBusiness系は実店舗が前提で番地まで求められるため、汎用の Organization を宣言する

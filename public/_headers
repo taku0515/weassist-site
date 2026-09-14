@@ -11,11 +11,30 @@
 # Google Fontsを使う場合は style-src に fonts.googleapis.com、font-src に fonts.gstatic.com を戻すこと。
 # 'unsafe-inline' は Astro が生成するインラインscript/styleに必要。
 # 外部スクリプトの追加時はここも更新すること（漏れると読み込みがブロックされる）。
+#
+# frame-src に maps.google.com と www.google.com の両方があるのは正しい。
+# 前者は後者へリダイレクトし、CSPはリダイレクト先も検査するため両方いる。
+# X-Frame-Options と frame-ancestors の併用も重複ではなく、前者は古いブラウザ向けの保険。
+#
+# 【この設定が効かない範囲】_headers は静的アセットのレスポンスにしか適用されない。
+# Pages Function（functions/api/contact.js）が自前で作る Response には効かないため、
+# そちらは Function 側で明示的にヘッダーを付けている（2026-09-09 診断 L-7）。
+#
+# 2026-09-09 診断での変更:
+#   - Strict-Transport-Security に includeSubDomains を追加（L-6）。
+#     preload は付けない（ブラウザに焼き込まれ撤回に数ヶ月かかり、以後 weassist.jp 配下の
+#     すべてのサブドメインがHTTPS必須になるため、個人事業の規模では制約が見合わない）
+#   - img-src から maps.gstatic.com / maps.googleapis.com を削除。
+#     地図は iframe であり、iframe内のリソースは親ではなくiframe自身のCSPに従う。
+#     ビルド出力を実測してもGoogleホストを参照する <img> は0件だった
+#   - Cross-Origin-Opener-Policy を追加。ポップアップを開いていないため副作用はない。
+#     Cross-Origin-Embedder-Policy は付けないこと（地図iframeとTurnstileが壊れる）
 
 /*
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Strict-Transport-Security: max-age=31536000
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com; frame-src https://challenges.cloudflare.com https://maps.google.com https://www.google.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://maps.gstatic.com https://maps.googleapis.com; connect-src 'self' https://formspree.io https://cloudflareinsights.com; form-action 'self' https://formspree.io; base-uri 'self'; object-src 'none'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com; frame-src https://challenges.cloudflare.com https://maps.google.com https://www.google.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://formspree.io https://cloudflareinsights.com; form-action 'self' https://formspree.io; base-uri 'self'; object-src 'none'; frame-ancestors 'none'

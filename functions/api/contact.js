@@ -3,8 +3,18 @@
 // Formspreeの送信先URLを返す（実送信はブラウザが自分のIPで直接行う）。
 //
 // 背景: FormspreeはCloudflare Worker経由（データセンターIP）の送信をスパム判定して
-// 黙って破棄するため、サーバー側からの転送では通知が届かない。送信元をユーザーの
-// ブラウザに戻しつつ、送信先URLはTurnstile合格後にしか開示しないことで保護を維持する。
+// 黙って破棄するため、サーバー側からの転送では通知が届かない。そこで送信元を
+// ユーザーのブラウザに戻している。
+//
+// 【重要・この保護の実力】2026-09-09 の脆弱性診断 [M-1]
+// 「送信先URLをTurnstile合格後にしか開示しない」ことは保護になっていない。理由は2つ:
+//   1. このリポジトリは公開のため、下の FORMSPREE_ENDPOINT は誰でも読める
+//      （raw.githubusercontent.com から未認証で取得可能。Git履歴3コミットにも残存）
+//   2. 合格時に返した後の実送信は検証していないため、一度チャレンジを解いて
+//      レスポンスを見れば、以降は無期限・無制限にFormspreeへ直接POSTできる
+// Turnstileが実際に防げるのは「/api/contact だけを機械的に叩く素朴なボット」に限られる。
+// 実効的なスパム対策はFormspree側の設定（許可ドメイン制限・reCAPTCHA）で行うこと。
+// 影響はスパム受信と送信枠の消尽（＝正規の問い合わせの不達）で、情報漏えいではない。
 //
 // JS無効ブラウザ向けフォールバック: 通常のフォームPOST（Accept: application/json 無し）
 // の場合は従来どおりサーバー側からFormspreeへ転送する（スパム判定で届かない可能性は
@@ -17,10 +27,21 @@
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/mlgegwwy';
 const TEST_SECRET_ALWAYS_PASS = '1x0000000000000000000000000000000AA';
 
+// Formspreeへ転送してよいフィールド。
+// 許可リスト方式にしないと、_replyto や _cc などFormspreeの制御フィールドを
+// 外部から差し込まれ、通知メールの返信先や宛先を操作されうる（診断 [L-4]）。
+const ALLOWED_FIELDS = new Set(['company', 'name', 'email', 'message', 'form_source', '_subject']);
+
+// public/_headers は静的アセットにしか効かず、Functionが自前で組み立てた
+// Response には適用されない（診断 [L-7]）。ここで明示的に付ける
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'no-store',
+    },
   });
 }
 
@@ -88,7 +109,8 @@ export async function onRequestPost(context) {
   // JS無効フォールバック: サーバー側から転送（内部フィールドは除外）
   const forward = new FormData();
   for (const [key, value] of formData.entries()) {
-    if (key === 'cf-turnstile-response' || key === '_gotcha') continue;
+    // 除外リストではなく許可リストで通す（未知のフィールドは転送しない）
+    if (!ALLOWED_FIELDS.has(key)) continue;
     forward.append(key, value);
   }
   try {
