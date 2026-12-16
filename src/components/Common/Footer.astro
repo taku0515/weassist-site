@@ -1,6 +1,7 @@
 ---
 // ▼ 作ったデータをインポート
 import { SITE_DATA } from '../../data/site';
+import ExternalMark from '../ExternalMark.astro';
 
 const currentYear = new Date().getFullYear();
 ---
@@ -32,7 +33,7 @@ const currentYear = new Date().getFullYear();
           <li><a href="/company" class="hover:text-blue-400 transition-colors">会社紹介</a></li>
           <li><a href="/works" class="hover:text-blue-400 transition-colors">実績</a></li>
           <li><a href="/news" class="hover:text-blue-400 transition-colors">お知らせ</a></li>
-          <li><a href="https://web.weassist.jp" target="_blank" rel="noopener" class="hover:text-blue-400 transition-colors">ブログ ↗</a></li>
+          <li><a href="https://web.weassist.jp" target="_blank" rel="noopener" class="hover:text-blue-400 transition-colors">ブログ <ExternalMark class="inline-block w-3 h-3 align-[-0.1em]" /></a></li>
         </ul>
       </div>
 

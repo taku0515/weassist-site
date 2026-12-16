@@ -1,0 +1,14 @@
+---
+// 外部サイトへのリンクに添える右上向きの矢印。
+// 文字の「↗」は iPhone の Safari で絵文字（青い四角のアイコン）として描かれるため、線画で描く
+// （ブログ weassist-blog の ServiceCta.astro と同じ形）
+interface Props {
+  class?: string;
+}
+const { class: className = 'inline-block w-3.5 h-3.5 align-[-0.1em]' } = Astro.props;
+---
+
+<svg class={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"
+  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M5 11 11 5M6 5h5v5" />
+</svg>

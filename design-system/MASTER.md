@@ -55,6 +55,7 @@
 | よくある質問 | `details/summary`（`cursor-pointer`）。同じ配列から FAQPage の JSON-LD も作る（`toJsonLd` で `<` を逃がす） |
 | フォーム | `/api/contact` へ POST。`form_source` と `_subject` の隠し項目でページを見分ける。項目は 会社名・お名前・メール・自由記入 の4つまで（`functions/api/contact.js` の許可リストと揃える）。送信ボタンの直前に `FormSpamGuard` と `FormPrivacyNote` |
 | アイコン | `src/components/MiniIcon.astro` の自作線画（48×48・青→シアン・線幅3）。汎用アイコン集や絵文字は使わない |
+| 外部リンクの印 | `src/components/ExternalMark.astro`（線画の右上向き矢印）。文字の「↗」は iPhone の Safari で絵文字として描かれるので使わない |
 
 ## 5. 動きと重さ（iPhone の Safari が基準）
 
