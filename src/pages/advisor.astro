@@ -3,137 +3,258 @@ import Layout from '../layouts/Layout.astro';
 import Breadcrumbs from '../components/Common/Breadcrumbs.astro';
 import FormSpamGuard from '../components/Common/FormSpamGuard.astro';
 import FormPrivacyNote from '../components/Common/FormPrivacyNote.astro';
+import MiniIcon from '../components/MiniIcon.astro';
 import { SITE_DATA } from '../data/site';
 
 // JSON-LD を <script> に埋めるための直列化（"</script>" によるHTML脱出を防ぐ）
 const toJsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
 
-// よくあるお悩み（実態調査の懸念事項をそのまま言語化）
+// 「AIの主治医」のページ（アドレスは以前のAI顧問のLPと同じ /advisor）。
+// 画面の決まりは design-system/MASTER.md と design-system/pages/advisor.md。
+// 文言と約束は、お客様に渡す無料棚卸しの説明資料と揃えること。
+// 値段は税別。見守りの3つは1か月ごとの更新・縛りなし。
+// 無料棚卸しは先着5社。埋まったら「先着5社」で grep して全部直す
+// （このページのファーストビュー・meta description・料金の STEP 0・フォームの説明、index.astro の要点、services.astro の帯）
+// 「止まったら」の約束は「その日のうちに気づき、ご連絡して原因を調べる」まで。直す時期は約束しない
+// （24時間の復旧はしない・最初のご連絡は遅くとも翌日の夜。FAQ と揃える）
+
+// こんなことはありませんか（説明資料の1章と同じ文）
 const pains = [
+  { lead: '社員が ChatGPT などのAIを使っているが、', strong: '何に使っているかを把握していない' },
+  { lead: 'Excel のマクロや自動の仕組みを作った人が辞めたら、', strong: 'だれも直せない' },
+  { lead: '毎朝の自動の集計やメールの送信が、', strong: '止まっても気づけるか分からない' },
+  { lead: 'お客様の情報をAIに入れてよいか、', strong: '社内の決まりがまだ無い' },
+  { lead: '外の会社に作ってもらった仕組みの', strong: '保守がどうなっているか分からない' },
+];
+
+// なぜ今か（RPAの先例。出典は下の sources と説明資料と同じ）
+const history = [
+  { when: '2017年度', what: '事務作業を自動にするソフト（RPA）の国内市場が、前年度の約4.4倍に広がる' },
+  { when: '2019年3月', what: '管理する人のいない「野良ロボット」が問題になる' },
+  { when: 'いま', what: 'AIを使えば、だれでも短い時間で便利なツールを作れるようになった' },
+];
+const sources = [
+  { label: 'ITR の国内RPA市場の調査（Web担当者Forum、2018年11月）', href: 'https://webtan.impress.co.jp/n/2018/11/08/30963' },
+  { label: 'ニュースイッチ「RPA導入拡大も…浮上する“野良ロボ”問題」（2019年3月）', href: 'https://newswitch.jp/p/16945' },
+];
+
+// 主治医がすること（3つに絞る）
+const pillars = [
   {
-    title: '社長が個人で触ってみた、その先が続かない',
-    desc: 'ChatGPTは試した。便利そうなのは分かる。でも「会社の業務」にどう組み込めばいいのか、誰にも相談できないまま止まっている。',
+    icon: 'ledger' as const,
+    title: '一覧にする',
+    desc: 'だれが・何を・どこで動かし・何に頼っているかを1つの表（カルテ）にします。止まると困るもの・危ないものに印を付けます。',
   },
   {
-    title: 'ITの「高い買い物」に懲りたことがある',
-    desc: '勧められるままに導入したシステムが業務に合わなかった。売り込みではない、こちらの側に立つ相談相手がいない。',
+    icon: 'pulse' as const,
+    title: '止まったら気づく',
+    desc: '毎日自動で見張り、止まったらその日のうちに気づきます。こちらからご連絡して、原因を調べます。',
   },
   {
-    title: 'ツールを入れたが、現場に定着しなかった',
-    desc: '導入した月だけ使われて、気づけば誰も開いていない。「導入」ではなく「定着」まで見てくれる人がいなかった。',
+    icon: 'handoff' as const,
+    title: '作った人がいなくても直せる',
+    desc: '説明書と「止まったときの手作業の戻し方」を残します。直す作業も、プランの枠か事前のお見積りでお受けします。',
   },
 ];
 
-// 数字の根拠（出典は事業企画書と同じ公開調査）
-const stats = [
-  { value: '62%', label: '最大の壁は「何から始めれば\nいいか分からない」', note: 'Leach 中小企業AI導入実態調査 2026' },
-  { value: '約3倍', label: '顧問と小さく始めた会社の\n導入成功率', note: '同調査（顧問型スタート比較）' },
-  { value: '12〜20%', label: '中小企業のAI導入率。\n差がつくのはこれから', note: '中小機構 実態調査 2026年3月' },
-];
+// パスワードを預からない見張りの流れ
+const watchFlow = ['御社の自動処理が終わる', '「終わった」と1回知らせる', '当社の見張り盤が受け取る', '来なければ止まったと分かる'];
 
-// 毎朝の無人パイプライン（実物デモ）
+// 見本: 自社の毎朝の無人処理
 const pipeline = ['情報収集・調査', '記事の執筆', '校正・事実確認', 'SNS投稿文の作成', '動画台本の生成'];
 
-// 料金メニュー（3階建て）
-const plans = [
+// 自社で毎日使っている型（お客様にもこの型だけを使う）
+const ownTools = [
+  { title: '見張りと朝の報告', desc: '自社の自動処理を15分ごとに見張り、毎朝その結果を報告させています。' },
+  { title: '止まった原因の調べ方', desc: '推測で直さず、記録から原因を確かめてから直し、同じ止まり方を防ぐ手を足します。' },
+  { title: '出す前の検品', desc: '自動で作った物を、公開や送信の前に機械で確かめる関所を置いています。' },
+  { title: '危ない所の点検', desc: 'パスワードの直書きや個人情報の扱いを点検し、報告書にまとめる型を持っています。' },
+];
+
+// 料金（段0〜3の階段）。値段はすべて税別
+type Plan = {
+  name: string;
+  prices: { value: string; cond?: string }[];
+  unit: string;
+  badge?: string;
+  tag?: string;
+  items: string[];
+  note?: string;
+};
+const steps: { step: string; title: string; lead: string; cols: string; plans: Plan[] }[] = [
   {
-    step: 'STEP 1',
-    name: 'AI活用診断パック',
-    price: '50,000〜100,000円',
-    unit: '単発・2週間',
-    featured: false,
-    items: [
-      '業務ヒアリング 90分 × 2回',
-      '「AI適用マップ」納品（業務ごとに自動化可／補助可／人がやるべきを色分け）',
-      '90日ロードマップ（最初の3つの導入手順書）',
-      '補助金の該当性メモ',
+    step: 'STEP 0〜1',
+    title: 'まず知る、全部を診る',
+    lead: '最初の1時間は無料です。全部を点検したい方だけ、有償の健康診断に進みます。',
+    cols: 'md:grid-cols-2',
+    plans: [
+      {
+        name: '無料棚卸し',
+        prices: [{ value: '0円' }],
+        unit: '1時間・先着5社',
+        items: [
+          '1時間の聞き取り（オンラインでも、ご訪問でも）',
+          'A4 1枚の報告書: 社内の一覧・信号の印・まずやること3つ',
+          '報告書は3営業日以内にお送りします',
+        ],
+        note: '報告書をお渡しして終わりです。こちらから契約のご案内はしません',
+      },
+      {
+        name: 'AIの健康診断',
+        prices: [
+          { value: '50,000円', cond: '10本まで・社内だけで使う物' },
+          { value: '100,000円', cond: '30本まで、または外に公開している物・個人情報を扱う物がある' },
+        ],
+        unit: '単発・2〜3週間',
+        items: [
+          '画面共有で中身まで見せていただき、全部を点検します',
+          'カルテ: AIと自動化の一覧／赤信号（キーの直書き・個人情報・作った人の不在・提供終了の予定など）',
+          '止まったときの手作業の戻し方',
+          '直す順番トップ3と見積。報告会（30〜60分）でご説明します',
+        ],
+        note: '見守りを申し込むかは、カルテを見てから決めていただけます',
+      },
     ],
-    note: '診断だけ受けて自走もOK（追加費用なし）',
   },
   {
     step: 'STEP 2',
-    name: '伴走顧問（本体）',
-    price: '月額 30,000円〜',
-    unit: 'ライト3万円／スタンダード5万円',
-    featured: true,
-    items: [
-      'ライト: オンライン定例60分/月＋チャット相談（翌営業日返信）＋月次AIトピック便',
-      'スタンダード: 定例90分/月（訪問可）＋チャット相談＋社内ルール整備・ツール選定・小さな自動化の実装補助＋経過レポート',
-      '成果定義を契約時に明文化: 「四半期に1つ、定着した業務改善」',
+    title: '毎月、見守る',
+    lead: '見張る本数と、直す作業の量で選べます。最初の月に対象を決めて見張りを取り付け、そこから毎日の見守りが始まります。',
+    // 768px で3列にすると値段の「円」が折り返すため、3列は 1024px から
+    cols: 'md:grid-cols-2 lg:grid-cols-3',
+    plans: [
+      {
+        name: '見守りライト',
+        prices: [{ value: '月 15,000円' }],
+        unit: '5本まで',
+        items: [
+          '毎日自動で見張り、止まったらその日のうちに気づきます',
+          '月1回の報告（A4 1枚）',
+          '止まった原因の一次調べ（月30分まで）',
+        ],
+        note: '直す作業は、事前にお見積りします（1時間1万円）',
+      },
+      {
+        name: '主治医',
+        prices: [{ value: '月 30,000円' }],
+        unit: '15本まで',
+        badge: 'おすすめ',
+        items: [
+          '見守りライトの内容すべて',
+          '直す作業 月1.5時間まで（この枠の中で直します）',
+          '使っているAIやサービスの提供終了・仕様変更への先回り',
+          '3か月に1回の面談（30分）。新しく作る物の事前相談も',
+        ],
+        note: '枠を超える作業は、事前にお見積りします',
+      },
+      {
+        name: '主治医＋顧問',
+        prices: [{ value: '月 50,000円' }],
+        unit: '主治医＋AI活用の相談',
+        tag: '3社まで',
+        items: [
+          '主治医の内容すべて',
+          'AI活用の相談 月2時間',
+          '年1回の再診断込み',
+        ],
+        note: '一社ずつきちんと見るため、3社までお受けしています',
+      },
     ],
-    note: '1か月自動更新・長期縛りなし（1か月前通知で解約可）',
   },
   {
     step: 'STEP 3',
-    name: '実装メニュー',
-    price: '別途お見積り',
-    unit: '顧問先限定',
-    featured: false,
-    items: [
-      '生成AI社内ルール策定',
-      'メディアAI運用代行（ブログ・SNSの自動運営）',
-      '社内ナレッジのAI検索化',
-      'ローカルAI構築（データを社外に出さない構成）',
-      'AI研修',
+    title: '直す、渡す',
+    lead: '診断や見守りの中で必要になったときだけ。作った物は、必ず見守りにつなげます。',
+    cols: 'md:grid-cols-2',
+    plans: [
+      {
+        name: '引き継ぎ',
+        prices: [{ value: '1本 50,000円〜', cond: '大きな物は 150,000円〜' }],
+        unit: '作った人しか分からない物を、だれでも直せる形に',
+        items: [
+          '読める説明書と、月1回の点検表',
+          '見張りの取り付け',
+          'コードに直書きしたキーやパスワードを、御社の保管場所へ移す（当社は値を見ません）',
+          '止まったときの手作業の戻し方',
+        ],
+      },
+      {
+        name: '作り直し',
+        prices: [{ value: '200,000円〜', cond: 'お見積り' }],
+        unit: '危ない物・直せない物・提供終了で止まる物',
+        items: [
+          '設計 → 作る → 試験 → 安全の点検の順で作り直します',
+          '作った物は御社の名義のアカウントと保管場所に置きます',
+          '見守りつきでお渡しします',
+        ],
+      },
     ],
-    note: '必要になったときだけ。押し売りはしません',
   },
 ];
 
-// お約束 / しないこと（ベンダー不信層への信頼設計）
+// お約束 / しないこと（説明資料の「お約束」と揃える）
 const promises = [
-  '四半期に1つ「定着した業務改善」を作ること',
-  '中立であること（売りたいツールを持ちません）',
-  '秘密保持契約（NDA）を締結すること',
-  '機密情報を、承諾なく学習利用される形で外部AIに入力しないこと',
+  'パスワードやログイン情報をお預かりしません。見張りは「終わった」の知らせを受けるだけで、こちらから御社のシステムに入りません',
+  '作業は画面共有が基本です。操作するのは御社の方です',
+  '作り直した物は、御社の名義のアカウントと保管場所に置きます',
+  'ご希望があれば、はじめに秘密保持の書面を交わします',
+  '御社のデータやコードを外のAIに入れるときは、先にご同意をいただきます',
 ];
 const notDo = [
-  '売上増加など、経営成果の保証',
-  '基幹システムの改修',
-  '常駐・出向',
-  '不要なツールの押し売り',
+  '「止まらないこと」のお約束（止まったら早く気づいて直すのが仕事です）',
+  '24時間の復旧・平日昼の駆けつけ',
+  'パソコン・ネットワーク・プリンタの保守',
+  '長期の縛り契約・不要なツールの売り込み',
 ];
 
 // ご利用の流れ
 const flow = [
-  { step: '01', title: '30分無料相談', desc: 'オンラインで現状をお聞きします。売り込みはしません。合わなければここで終わりで大丈夫です。' },
-  { step: '02', title: 'AI活用診断（2週間）', desc: 'ヒアリング2回で業務を棚卸しし、「どの業務に効くか」の見立てと90日の手順書を納品します。' },
-  { step: '03', title: '顧問で定着（月額）', desc: '月1回の定例とチャット相談で、小さく始めて定着するまで伴走します。' },
-  { step: '04', title: '必要になったら実装', desc: 'ルール策定や自動化の作り込みが必要になった段階で、別途お見積りのうえ私が実装します。' },
+  { step: '01', title: '無料棚卸し', when: '1時間', desc: 'AIのサービス、Excel のマクロ、社員が作ったツール、外注した仕組みなど、7つの入口から順に伺い、見つかった仕組みを5つの問いで確かめます。' },
+  { step: '02', title: '報告書', when: '3営業日以内', desc: '社内の一覧・信号の印（すぐ手当て／3か月以内／今は大丈夫）・まずやること3つを、A4 1枚でお送りします。ここで終わりで大丈夫です。' },
+  { step: '03', title: '健康診断', when: 'ご希望の方だけ', desc: '2〜3週間で中身まで点検し、カルテと直す順番・見積をお出しします。対象が数本なら、診断を飛ばして見守りから始められます。' },
+  { step: '04', title: '毎月の見守り', when: '月額', desc: '最初の月に見張りを取り付け、毎日自動で見張ります。止まったらその日のうちに気づき、ご連絡して原因を調べます。月1回 A4 1枚の報告をお届けします。' },
 ];
 
 // FAQ
 const faqs = [
   {
     q: 'IT担当者がいないのですが、大丈夫ですか？',
-    a: '大丈夫です。むしろIT専任がいない10〜50名規模の会社を前提に設計しています。専門用語を使わず、営業出身の言葉でご説明します。',
+    a: '大丈夫です。従業員10〜50人ほどで、IT専任の担当の方がいない会社を想定しています。専門用語を使わず、営業出身の言葉でご説明します。',
   },
   {
-    q: '機密情報の扱いが心配です',
-    a: '着手前に秘密保持契約（NDA）を締結します。機密指定いただいた情報は、承諾なく学習利用される形で外部AIに入力しません。データを社外に出さないローカルAI構成のご提案も可能です。',
+    q: 'パスワードを渡さずに、どうやって見張るのですか？',
+    a: '御社の自動処理の最後に、動き終わったことを当社の見張り盤へ1回知らせる数行を足していただきます（画面共有でご案内します）。決まった時間に知らせが届かなければ「止まった」と分かる仕組みです。ホームページや問い合わせフォームは、外から開いて確かめます。どちらも、こちらから御社のシステムに入ることはありません。',
+  },
+  {
+    q: '止まったら、どのくらいで対応してもらえますか？',
+    a: '止まったことには見張りがその日のうちに気づき、その日の夜（遅くとも翌日の夜）までに最初のご連絡をして、原因を調べます。24時間の復旧はお約束していないため、止まっても業務を手作業で続けられる「戻し方」を前もってお渡しします。',
   },
   {
     q: '契約の縛りはありますか？',
-    a: 'ありません。顧問契約は1か月ごとの自動更新で、1か月前の通知でいつでも解約できます。繁忙期はオンラインへの振替も可能です。',
+    a: 'ありません。見守りライト・主治医・主治医＋顧問のどれも1か月ごとの更新で、1か月前にご連絡いただければ解約できます。',
   },
   {
-    q: '診断パックだけ受けて、あとは自分たちでやってもいいですか？',
-    a: 'もちろんです。診断の納品物（AI適用マップ・90日ロードマップ）はそのまま自走に使える形でお渡しします。追加費用はかかりません。',
+    q: '無料棚卸しのあとに、営業されませんか？',
+    a: '報告書をお渡しして終わりです。こちらから契約のご案内はしません。ご相談は、ご希望があったときだけお受けします。',
+  },
+  {
+    q: '社員や外の会社が作った物でも、見てもらえますか？',
+    a: 'はい。作った人が分からない物、作った人がもういない物こそ対象です。Excel のマクロ、Google スプレッドシートの自動処理、Power Automate や Zapier、Python のプログラム、ChatGPT などを使った仕組みを想定しています。',
+  },
+  {
+    q: 'パソコンやネットワークのトラブルも、見てもらえますか？',
+    a: 'いいえ。パソコン・ネットワーク・プリンタの保守はお受けしていません。社内のAIと自動化の「中身」に絞って見ています。',
   },
   {
     q: '対応地域はどこまでですか？',
-    a: 'オンラインで全国対応します。訪問での定例はスタンダードプランで承ります（地域によってはご相談ください）。',
-  },
-  {
-    q: '成果が出なかったらどうなりますか？',
-    a: '契約時に「四半期に1つ、定着した業務改善を作る」という成果定義を書面で明文化します。一方で、売上増加といった経営成果の保証はできません。できること・できないことを最初に書面でお渡しします。',
+    a: 'オンラインで全国に対応します。無料棚卸しは、ご訪問でも承ります（地域によってはご相談ください）。',
   },
 ];
 ---
 
 <Layout
-  title="中小企業向け AI導入伴走顧問 — 月3万円から"
-  description="「AIを使いたいが何から始めればいいか分からない」を、月額3万円からの伴走顧問で解消。毎朝AIだけで自動運営される会社を実際に運営する代表が、御社に合う最初の一歩から定着まで伴走します。30分無料相談受付中。"
+  title="AIの主治医 — 社内のAIと自動化の見守り 月1.5万円から"
+  description="社内で作ったAIツールや自動化を一覧にし、毎日見張り、止まったらその日のうちに気づいてご連絡する「AIの主治医」。見守りは月1.5万円から・1か月ごとの更新で縛りなし。パスワードはお預かりしません。まずは無料の棚卸し（1時間・先着5社）から。"
 >
 
   {/* 検索結果にQ&Aとして出るための構造化データ。上の faqs 配列をそのまま使うので内容がずれない。
@@ -149,7 +270,7 @@ const faqs = [
     })),
   })} />
 
-  <Breadcrumbs items={[{ label: 'AI顧問' }]} />
+  <Breadcrumbs items={[{ label: 'AIの主治医' }]} />
 
   {/* 1. ファーストビュー */}
   <section class="relative bg-slate-900 overflow-hidden">
@@ -163,225 +284,322 @@ const faqs = [
     <div class="container mx-auto px-6 py-20 md:py-28 relative z-10 max-w-5xl">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-300 text-sm font-mono">
         <span class="relative flex h-2 w-2">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+          <span class="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
           <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
         </span>
-        中小企業向け AI導入伴走顧問
+        中小企業のAIの主治医
       </div>
 
       <h1 class="mt-8 text-3xl md:text-5xl font-black leading-tight tracking-tight text-white">
-        「AI、何から始めればいいか分からない」を、<br class="hidden md:block" />
-        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">月3万円から。</span>
+        社内のAIと自動化に、<br />
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">かかりつけ医を。</span>
       </h1>
 
       <p class="mt-6 text-slate-300 text-lg leading-relaxed max-w-2xl">
-        私は本業で法人営業を続けながら、<strong class="text-white">AIだけで毎朝自動運営される会社</strong>（調査→記事→校正→SNS→動画まで無人）を実際に運営しています。
-        その「実物」をお見せしながら、御社に合う最初の一歩から<strong class="text-white">定着するまで</strong>伴走します。
+        社員が作ったAIツール、Excel のマクロ、毎朝の自動メール。
+        だれが何を作ったかを<strong class="text-white">一覧にし</strong>、止まったら<strong class="text-white">その日のうちに気づき</strong>、
+        作った人がいなくても<strong class="text-white">直せる状態</strong>にします。
+      </p>
+      <p class="mt-4 text-slate-300 text-lg leading-relaxed max-w-2xl">
+        見守りは<strong class="text-white">月1.5万円から</strong>。1か月ごとの更新で、長期の縛りはありません。
       </p>
 
       <div class="mt-10 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <a href="#contact" class="px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold rounded-full shadow-lg shadow-blue-900/50 hover:shadow-xl transition-all transform hover:-translate-y-0.5">
-          30分無料相談を申し込む
+        <a href="#contact" class="px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold rounded-full shadow-lg shadow-blue-900/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900">
+          無料棚卸し（1時間）を申し込む
         </a>
-        <a href="#price" class="px-8 py-4 border border-slate-600 text-slate-200 font-bold rounded-full hover:border-cyan-400 hover:text-cyan-300 transition-colors">
+        <a href="#price" class="px-8 py-4 border border-slate-600 text-slate-200 font-bold rounded-full hover:border-cyan-400 hover:text-cyan-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
           料金を見る
         </a>
       </div>
 
       <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400 font-bold">
-        <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span>顧問は5社まで（品質維持のため）</li>
-        <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span>中立 — 売りたいツールを持ちません</li>
-        <li class="flex items-center gap-2"><span class="text-cyan-400">✓</span>秘密保持契約（NDA）締結</li>
+        <li class="flex items-center gap-2"><span class="text-cyan-400" aria-hidden="true">✓</span>パスワードをお預かりしません</li>
+        <li class="flex items-center gap-2"><span class="text-cyan-400" aria-hidden="true">✓</span>1か月ごとの更新・縛りなし</li>
+        <li class="flex items-center gap-2"><span class="text-cyan-400" aria-hidden="true">✓</span>無料棚卸しは先着5社</li>
       </ul>
     </div>
   </section>
 
-  {/* 2. 共感（あるあるお悩み） */}
+  {/* 2. こんなことはありませんか */}
   <section class="relative py-20 md:py-28 bg-slate-950 overflow-hidden">
     <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
     <span class="watermark top-4 -right-6" aria-hidden="true">PROBLEM</span>
     <div class="container mx-auto px-6 max-w-5xl relative z-10">
       <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Problem</span>
-      <h2 class="text-3xl md:text-4xl font-black text-white">こんな状態で止まっていませんか</h2>
+      <h2 class="text-3xl md:text-4xl font-black text-white">こんなことはありませんか</h2>
 
-      <div class="mt-12 grid md:grid-cols-3 gap-6">
+      <ul class="mt-12 grid md:grid-cols-2 gap-4">
         {pains.map((pain) => (
-          <div class="bg-slate-900/70 rounded-xl border border-slate-700/60 p-7">
-            <h3 class="text-lg font-bold text-white leading-snug">{pain.title}</h3>
-            <p class="mt-4 text-slate-400 text-sm leading-relaxed">{pain.desc}</p>
-          </div>
+          <li class="flex items-start gap-4 bg-slate-900/70 rounded-xl border border-slate-700/60 px-6 py-5">
+            <span class="mt-1 w-5 h-5 shrink-0 rounded border-2 border-cyan-400/70" aria-hidden="true"></span>
+            <span class="text-slate-300 leading-relaxed">{pain.lead}<strong class="text-white">{pain.strong}</strong></span>
+          </li>
         ))}
-      </div>
-
-      <p class="mt-10 text-slate-300 text-lg leading-relaxed">
-        「うちもやらないとまずい」という焦りだけがあって、手が動かない——。
-        実はそれ、<strong class="text-white">御社だけではありません</strong>。そして原因は、技術でも費用でもありません。
-      </p>
-    </div>
-  </section>
-
-  {/* 3. データ（なぜ失敗するのか） */}
-  <section class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
-    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
-    <span class="watermark top-4 -left-6" aria-hidden="true">EVIDENCE</span>
-    <div class="container mx-auto px-6 max-w-5xl relative z-10">
-      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Evidence</span>
-      <h2 class="text-3xl md:text-4xl font-black text-white">失敗の原因は「始め方」にある</h2>
-
-      <div class="mt-12 grid md:grid-cols-3 gap-6">
-        {stats.map((stat) => (
-          <div class="bg-slate-950/60 rounded-xl border border-slate-700/60 p-8 text-center">
-            <p class="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">{stat.value}</p>
-            <p class="mt-4 text-slate-200 font-bold leading-relaxed whitespace-pre-line">{stat.label}</p>
-            <p class="mt-3 text-slate-400 text-xs">{stat.note}</p>
-          </div>
-        ))}
-      </div>
+      </ul>
 
       <p class="mt-10 text-slate-300 text-lg leading-relaxed max-w-3xl">
-        中小企業のAI導入で最大の壁は「何から始めればいいか分からない」（62%）。
-        そして、<strong class="text-white">顧問と一緒に小さく始めた会社は、いきなりシステム開発から入った会社より約3倍成功しやすい</strong>という調査結果があります。
-        必要なのは高い買い物ではなく、御社の業務を分かったうえで「最初の一歩」を示し、定着まで見届ける相談相手です。
+        ひとつでも当てはまれば、棚卸しをする意味があります。
+        目安として、<strong class="text-white">従業員10〜50人ほどで、IT専任の担当の方がいない会社</strong>を想定しています。
       </p>
     </div>
   </section>
 
-  {/* 4. 実物デモ（最大の差別化） */}
-  <section class="relative py-20 md:py-28 bg-slate-950 overflow-hidden">
-    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
-    <span class="watermark top-4 -right-6" aria-hidden="true">PROOF</span>
-    <div class="container mx-auto px-6 max-w-5xl relative z-10">
-      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Proof</span>
-      <h2 class="text-3xl md:text-4xl font-black text-white">私の会社は毎朝、AIだけで動いています</h2>
-
-      <p class="mt-8 text-slate-300 text-lg leading-relaxed max-w-3xl">
-        絵に描いた提案ではありません。当社のメディアは毎朝7時、人が寝ている間にAIが以下の工程をすべて無人で実行し、記事を公開し続けています。
-      </p>
-
-      <div class="mt-10 bg-slate-900/70 rounded-2xl border border-slate-700/60 p-8">
-        <p class="font-mono text-cyan-400 text-sm tracking-widest mb-6">EVERY MORNING 7:00 AM — 無人実行</p>
-        <ol class="flex flex-col md:flex-row md:items-center gap-3 md:gap-2">
-          {pipeline.map((step, i) => (
-            <>
-              <li class="flex-1 bg-slate-800/70 border border-slate-600/60 rounded-lg px-4 py-3 text-center">
-                <span class="block font-mono text-cyan-400 text-xs mb-1">{String(i + 1).padStart(2, '0')}</span>
-                <span class="text-slate-100 font-bold text-sm">{step}</span>
-              </li>
-              {i < pipeline.length - 1 && (
-                <li aria-hidden="true" class="text-cyan-500 text-center md:rotate-0 rotate-90 shrink-0 font-black">→</li>
-              )}
-            </>
-          ))}
-        </ol>
-        <div class="mt-8 text-center">
-          <a href="https://web.weassist.jp" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-6 py-3 border border-cyan-500/40 text-cyan-300 font-bold rounded-full hover:bg-cyan-500/10 transition-colors">
-            今朝AIが書いた記事を見る ↗
-          </a>
-        </div>
-      </div>
-
-      <p class="mt-8 text-slate-300 text-lg leading-relaxed max-w-3xl">
-        御社に提案するのは、この仕組みを作り、<strong class="text-white">自分で毎日使っている本人</strong>です。
-        「実際に動いている実物」を見ながら、御社に合うところだけを小さく取り入れられます。
-      </p>
-    </div>
-  </section>
-
-  {/* 5. サービス・料金（3階建て） */}
-  <section id="price" class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
-    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
-    <span class="watermark top-4 -left-6" aria-hidden="true">PRICE</span>
-    <div class="container mx-auto px-6 max-w-6xl relative z-10">
-      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Service & Price</span>
-      <h2 class="text-3xl md:text-4xl font-black text-white">小さく診断から。合えば顧問で定着まで</h2>
-      <p class="mt-4 text-slate-400 font-bold">すべて税別。大きな初期投資はありません。</p>
-
-      <div class="mt-12 grid md:grid-cols-3 gap-6 items-stretch">
-        {plans.map((plan) => (
-          <div class={`relative rounded-2xl p-8 flex flex-col border ${plan.featured ? 'bg-slate-950/80 border-cyan-500/50 shadow-2xl shadow-cyan-950/40' : 'bg-slate-950/50 border-slate-700/60'}`}>
-            {plan.featured && (
-              <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs font-bold rounded-full whitespace-nowrap">おすすめ・本体</span>
-            )}
-            <p class="font-mono text-cyan-400 text-sm tracking-widest">{plan.step}</p>
-            <h3 class="mt-2 text-xl font-bold text-white">{plan.name}</h3>
-            <p class="mt-4 text-3xl font-black text-white">{plan.price}</p>
-            <p class="mt-1 text-slate-400 text-sm font-bold">{plan.unit}</p>
-            <ul class="mt-6 space-y-3 grow">
-              {plan.items.map((item) => (
-                <li class="flex gap-2 text-slate-300 text-sm leading-relaxed">
-                  <span class="text-cyan-400 shrink-0">✓</span>{item}
-                </li>
-              ))}
-            </ul>
-            <p class="mt-6 pt-4 border-t border-slate-700/60 text-slate-400 text-xs leading-relaxed">{plan.note}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  {/* 6. お約束・しないこと */}
-  <section class="relative py-20 md:py-28 bg-slate-950 overflow-hidden">
-    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
-    <span class="watermark top-4 -right-6" aria-hidden="true">PROMISE</span>
-    <div class="container mx-auto px-6 max-w-5xl relative z-10">
-      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Promise</span>
-      <h2 class="text-3xl md:text-4xl font-black text-white">お約束すること、しないこと</h2>
-      <p class="mt-4 text-slate-400 font-bold">できないことを先に言うのが、伴走者の誠実さだと考えています。</p>
-
-      <div class="mt-12 grid md:grid-cols-2 gap-6">
-        <div class="bg-slate-900/70 rounded-xl border border-cyan-500/30 p-8">
-          <h3 class="text-lg font-bold text-cyan-300 mb-6">お約束すること</h3>
-          <ul class="space-y-4">
-            {promises.map((item) => (
-              <li class="flex gap-3 text-slate-200 leading-relaxed"><span class="text-cyan-400 shrink-0">✓</span>{item}</li>
-            ))}
-          </ul>
-        </div>
-        <div class="bg-slate-900/70 rounded-xl border border-slate-700/60 p-8">
-          <h3 class="text-lg font-bold text-slate-300 mb-6">しないこと</h3>
-          <ul class="space-y-4">
-            {notDo.map((item) => (
-              <li class="flex gap-3 text-slate-400 leading-relaxed"><span class="text-slate-400 shrink-0">✕</span>{item}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  {/* 7. ご利用の流れ */}
+  {/* 3. なぜ今か（RPAの先例） */}
   <section class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
     <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
-    <span class="watermark top-4 -left-6" aria-hidden="true">FLOW</span>
+    <span class="watermark top-4 -left-6" aria-hidden="true">WHY NOW</span>
     <div class="container mx-auto px-6 max-w-5xl relative z-10">
-      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Flow</span>
-      <h2 class="text-3xl md:text-4xl font-black text-white">ご利用の流れ</h2>
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Why now</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white">数が少ないうちに、見える化を</h2>
 
-      <div class="mt-12 grid md:grid-cols-4 gap-6">
-        {flow.map((item) => (
-          <div class="bg-slate-950/60 rounded-xl border border-slate-700/60 p-6">
-            <p class="font-mono text-cyan-400 text-2xl font-black">{item.step}</p>
-            <h3 class="mt-3 text-lg font-bold text-white">{item.title}</h3>
-            <p class="mt-3 text-slate-400 text-sm leading-relaxed">{item.desc}</p>
+      <p class="mt-8 text-slate-300 text-lg leading-relaxed max-w-3xl">
+        AIを使えば、だれでも短い時間で便利なツールを作れるようになりました。
+        その一方で、<strong class="text-white">作った本人にしか分からない仕組み</strong>が、社内に少しずつ増えています。
+        同じことは、少し前にも起きました。
+      </p>
+
+      <ol class="mt-10 grid md:grid-cols-3 gap-4">
+        {history.map((h, i) => (
+          <li class={`rounded-xl border p-6 ${i === history.length - 1 ? 'bg-slate-950/80 border-cyan-500/40' : 'bg-slate-950/60 border-slate-700/60'}`}>
+            <p class="font-mono text-cyan-400 font-black text-xl">{h.when}</p>
+            <p class="mt-3 text-slate-200 font-bold leading-relaxed">{h.what}</p>
+          </li>
+        ))}
+      </ol>
+
+      <p class="mt-10 text-slate-300 text-lg leading-relaxed max-w-3xl">
+        RPA が広まったときは、2年ほどで「管理する人のいないロボット」が問題になりました。
+        AIには、さらに<strong class="text-white">作った人が何もしなくても止まる理由</strong>があります。
+        使っているAIのモデルやサービスの提供終了・値上げ・仕様変更で、ある日突然動かなくなることです。
+        <strong class="text-white">数が少ないうちに見える化しておけば、手当ても小さく済みます。</strong>
+      </p>
+
+      <div class="mt-8 text-slate-400 text-xs leading-relaxed">
+        <p>出典</p>
+        <ul class="mt-1 space-y-1">
+          {sources.map((s) => (
+            <li>
+              <a href={s.href} target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-cyan-300 transition-colors">{s.label} ↗</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {/* 4. 主治医がすること＋パスワードを預からない見張り */}
+  <section class="relative py-20 md:py-28 bg-slate-950 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <span class="watermark top-4 -right-6" aria-hidden="true">CARE</span>
+    <div class="container mx-auto px-6 max-w-5xl relative z-10">
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">What we do</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white">主治医の仕事は、この3つが軸です</h2>
+      <p class="mt-4 text-slate-400 font-bold">パソコンやネットワークではなく、社内のAIと自動化の「中身」を見ます。</p>
+
+      <div class="mt-12 grid md:grid-cols-3 gap-6">
+        {pillars.map((p) => (
+          <div class="bg-slate-900/70 rounded-xl border border-slate-700/60 p-7">
+            <div class="w-14 h-14 rounded-2xl bg-slate-950 bg-[radial-gradient(circle_at_30%_25%,rgba(37,99,235,0.4),transparent_70%)] ring-1 ring-cyan-400/25 flex items-center justify-center">
+              <MiniIcon name={p.icon} class="w-8 h-8" />
+            </div>
+            <h3 class="mt-5 text-lg font-bold text-white">{p.title}</h3>
+            <p class="mt-3 text-slate-400 text-sm leading-relaxed">{p.desc}</p>
           </div>
         ))}
       </div>
 
-      {/* 補助金の一言（高い買い物不安の解毒剤。正直に「ツール費が対象」と書く） */}
-      <div class="mt-10 bg-blue-500/10 border border-blue-500/20 rounded-xl p-6 md:p-8">
-        <p class="text-slate-200 leading-relaxed">
-          <strong class="text-white">補助金も使えます</strong> — 2026年度「デジタル化・AI導入補助金」により、導入するAIツールの費用は小規模事業者で最大4/5が補助対象です。
-          当方は売りたいツールを持たない中立の立場なので、補助金を前提にした構成のご提案が可能です（顧問料自体は補助対象外です。正直にお伝えします）。
+      <div class="mt-10 bg-slate-900/70 rounded-2xl border border-cyan-500/30 p-6 md:p-8">
+        <div class="flex items-center gap-3">
+          <MiniIcon name="lock" class="w-8 h-8 shrink-0" />
+          <h3 class="text-lg md:text-xl font-bold text-white">パスワードを預からずに見張る仕組み</h3>
+        </div>
+        <ol class="mt-6 flex flex-col md:flex-row md:items-center gap-3 md:gap-2">
+          {watchFlow.map((step, i) => (
+            <li class="contents" role="listitem">
+              <span class="flex-1 block bg-slate-800/70 border border-cyan-500/30 rounded-lg px-4 py-3 text-center text-slate-100 font-bold text-sm">{step}</span>
+              {i < watchFlow.length - 1 && (
+                <span aria-hidden="true" class="text-cyan-500 text-center rotate-90 md:rotate-0 shrink-0 font-black">→</span>
+              )}
+            </li>
+          ))}
+        </ol>
+        <p class="mt-6 text-slate-400 text-sm leading-relaxed">
+          御社の自動処理の最後に、知らせを送る数行を足すだけです。<strong class="text-slate-200">こちらから御社のシステムに入ることはありません。</strong>
+          ホームページや問い合わせフォームは、外から開いて確かめます。
         </p>
       </div>
     </div>
   </section>
 
-  {/* 8. 代表プロフィール */}
+  {/* 5. 見本（自社の無人処理） */}
+  <section class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <span class="watermark top-4 -left-6" aria-hidden="true">PROOF</span>
+    <div class="container mx-auto px-6 max-w-5xl relative z-10">
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Proof</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white">見本は、自社の十数本の自動処理です</h2>
+
+      <p class="mt-8 text-slate-300 text-lg leading-relaxed max-w-3xl">
+        当社では、AIが毎朝ブログ記事を書いて公開する仕組みなど、<strong class="text-white">十数本のAIの自動処理を毎日動かし、見張って、止まれば直しています。</strong>
+        たとえば記事の仕組みは、人が寝ている間に次の工程を無人で進めます。
+      </p>
+
+      <div class="mt-10 bg-slate-950/70 rounded-2xl border border-slate-700/60 p-6 md:p-8">
+        <p class="font-mono text-cyan-400 text-sm tracking-widest mb-6">EVERY MORNING — 無人実行</p>
+        <ol class="flex flex-col md:flex-row md:items-center gap-3 md:gap-2">
+          {pipeline.map((step, i) => (
+            <li class="contents" role="listitem">
+              <span class="flex-1 block bg-slate-800/70 border border-slate-600/60 rounded-lg px-4 py-3 text-center">
+                <span class="block font-mono text-cyan-400 text-xs mb-1">{String(i + 1).padStart(2, '0')}</span>
+                <span class="text-slate-100 font-bold text-sm">{step}</span>
+              </span>
+              {i < pipeline.length - 1 && (
+                <span aria-hidden="true" class="text-cyan-500 text-center rotate-90 md:rotate-0 shrink-0 font-black">→</span>
+              )}
+            </li>
+          ))}
+        </ol>
+        <div class="mt-8 text-center">
+          <a href="https://web.weassist.jp" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-6 py-3 border border-cyan-500/40 text-cyan-300 font-bold rounded-full hover:bg-cyan-500/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+            AIが書いた最新の記事を見る ↗
+          </a>
+        </div>
+      </div>
+
+      <h3 class="mt-14 text-xl md:text-2xl font-bold text-white">お客様にも、毎日使っている型だけを使います</h3>
+      <div class="mt-6 grid sm:grid-cols-2 gap-4">
+        {ownTools.map((t) => (
+          <div class="bg-slate-950/60 rounded-xl border border-slate-700/60 p-6">
+            <p class="text-slate-100 font-bold">{t.title}</p>
+            <p class="mt-2 text-slate-400 text-sm leading-relaxed">{t.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* 6. 料金（段0〜3の階段） */}
+  <section id="price" class="relative py-20 md:py-28 bg-slate-950 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <span class="watermark top-4 -right-6" aria-hidden="true">PRICE</span>
+    <div class="container mx-auto px-6 max-w-6xl relative z-10">
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Service & Price</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white">無料の棚卸しから、毎月の見守りまで</h2>
+      <p class="mt-4 text-slate-400 font-bold">すべて税別。月額は1か月ごとの更新で、1か月前のご連絡で解約できます（長期の縛りはありません）。</p>
+
+      <div class="mt-14 space-y-16">
+        {steps.map((s) => (
+          <div>
+            <div class="flex flex-col md:flex-row md:items-baseline md:gap-4">
+              <p class="font-mono text-cyan-400 text-sm tracking-widest">{s.step}</p>
+              <h3 class="mt-1 md:mt-0 text-xl md:text-2xl font-bold text-white">{s.title}</h3>
+            </div>
+            <p class="mt-2 text-slate-400 text-sm leading-relaxed">{s.lead}</p>
+
+            <div class={`mt-8 grid ${s.cols} gap-6 items-stretch`}>
+              {s.plans.map((plan) => (
+                <div class={`relative rounded-2xl p-7 md:p-8 flex flex-col border ${plan.badge ? 'bg-slate-900/80 border-cyan-500/50 shadow-2xl shadow-cyan-950/40' : 'bg-slate-900/50 border-slate-700/60'}`}>
+                  {plan.badge && (
+                    <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs font-bold rounded-full whitespace-nowrap">{plan.badge}</span>
+                  )}
+                  <div class="flex items-center justify-between gap-3">
+                    <h4 class="text-xl font-bold text-white">{plan.name}</h4>
+                    {plan.tag && (
+                      <span class="shrink-0 px-3 py-0.5 rounded-full border border-cyan-500/40 text-cyan-300 text-xs font-bold">{plan.tag}</span>
+                    )}
+                  </div>
+                  <div class="mt-4 space-y-2">
+                    {plan.prices.map((pr) => (
+                      <div>
+                        <p class="text-3xl font-black text-white">{pr.value}</p>
+                        {pr.cond && <p class="mt-0.5 text-slate-400 text-xs font-bold leading-relaxed">{pr.cond}</p>}
+                      </div>
+                    ))}
+                  </div>
+                  <p class="mt-2 text-slate-400 text-sm font-bold">{plan.unit}</p>
+                  <ul class="mt-6 space-y-3 grow">
+                    {plan.items.map((item) => (
+                      <li class="flex gap-2 text-slate-300 text-sm leading-relaxed">
+                        <span class="text-cyan-400 shrink-0" aria-hidden="true">✓</span>{item}
+                      </li>
+                    ))}
+                  </ul>
+                  {plan.note && (
+                    <p class="mt-6 pt-4 border-t border-slate-700/60 text-slate-400 text-xs leading-relaxed">{plan.note}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-14 bg-blue-500/10 border border-blue-500/20 rounded-xl p-6 md:p-8">
+        <p class="text-slate-200 leading-relaxed">
+          <strong class="text-white">ホームページだけを見守りたい方へ</strong> —
+          サイトが開けるか・フォームが届くか・ドメインと証明書の期限の見張りは、ホームページ制作の「ライト」（月5,000円。上の「見守りライト」とは別のプランです）でお受けしています。
+          <a href="/homepage#monthly" class="font-bold text-cyan-300 underline underline-offset-2 hover:text-cyan-200">ホームページ制作の月額プランを見る</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  {/* 7. お約束・しないこと */}
+  <section class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <span class="watermark top-4 -left-6" aria-hidden="true">PROMISE</span>
+    <div class="container mx-auto px-6 max-w-5xl relative z-10">
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Promise</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white">お約束すること、しないこと</h2>
+      <p class="mt-4 text-slate-400 font-bold">できないことを先に言うのが、主治医の誠実さだと考えています。</p>
+
+      <div class="mt-12 grid md:grid-cols-2 gap-6">
+        <div class="bg-slate-950/60 rounded-xl border border-cyan-500/30 p-8">
+          <h3 class="text-lg font-bold text-cyan-300 mb-6">お約束すること</h3>
+          <ul class="space-y-4">
+            {promises.map((item) => (
+              <li class="flex gap-3 text-slate-200 leading-relaxed"><span class="text-cyan-400 shrink-0" aria-hidden="true">✓</span>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <div class="bg-slate-950/60 rounded-xl border border-slate-700/60 p-8">
+          <h3 class="text-lg font-bold text-slate-300 mb-6">しないこと</h3>
+          <ul class="space-y-4">
+            {notDo.map((item) => (
+              <li class="flex gap-3 text-slate-400 leading-relaxed"><span class="text-slate-400 shrink-0" aria-hidden="true">✕</span>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* 8. ご利用の流れ */}
   <section class="relative py-20 md:py-28 bg-slate-950 overflow-hidden">
     <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
-    <span class="watermark top-4 -right-6" aria-hidden="true">ADVISOR</span>
+    <span class="watermark top-4 -right-6" aria-hidden="true">FLOW</span>
+    <div class="container mx-auto px-6 max-w-5xl relative z-10">
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Flow</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white">ご利用の流れ</h2>
+
+      <ol class="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {flow.map((item) => (
+          <li class="bg-slate-900/60 rounded-xl border border-slate-700/60 p-6">
+            <p class="font-mono text-cyan-400 text-2xl font-black">{item.step}</p>
+            <h3 class="mt-3 text-lg font-bold text-white">{item.title}</h3>
+            <p class="mt-1 text-cyan-300 text-xs font-bold">{item.when}</p>
+            <p class="mt-3 text-slate-400 text-sm leading-relaxed">{item.desc}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {/* 9. 代表プロフィール */}
+  <section class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <span class="watermark top-4 -left-6" aria-hidden="true">DOCTOR</span>
     <div class="container mx-auto px-6 max-w-5xl relative z-10">
       <div class="flex flex-col md:flex-row items-center gap-12">
         <div class="w-full max-w-xs md:w-1/3">
@@ -397,24 +615,24 @@ const faqs = [
             <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-transparent"></div>
             <div class="absolute inset-x-0 bottom-0 p-5 text-center">
               <p class="text-white font-bold text-lg">{SITE_DATA.president}</p>
-              <p class="text-slate-400 text-[11px] tracking-[0.25em] mt-1.5">YOUR ADVISOR</p>
+              <p class="text-slate-400 text-[11px] tracking-[0.25em] mt-1.5">YOUR AI DOCTOR</p>
             </div>
           </div>
         </div>
         <div class="w-full md:w-2/3">
-          <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Advisor</span>
+          <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Doctor</span>
           <h2 class="text-2xl md:text-3xl font-black text-white leading-snug">
-            営業の言葉で話せて、<br />自分の手で実装できる伴走者
+            営業の言葉で話せて、<br />自分の仕組みを毎日直している主治医
           </h2>
           <div class="mt-6 space-y-4 text-slate-400 leading-loose">
             <p>
               本業では法人営業として、日々中小企業の現場を回っています。だから「システムの都合」ではなく「業務の流れ」の言葉でお話しできます。
             </p>
             <p>
-              一方で、AIだけで毎朝自動運営されるメディア企業を個人で設計・構築・運営しています。提案で終わらず、必要になれば自分の手で実装まで持っていけるのが、コンサルタントとの一番の違いです。
+              一方で、AIが毎朝ブログ記事を書いて公開する仕組みなど、十数本のAIの自動処理を自分で作り、毎日見張って、止まれば原因を調べて直しています。
             </p>
             <p>
-              だからこそ、御社には「できること」と「できないこと」を、実体験に基づいてはっきりお伝えできます。
+              お客様に使うのは、自分が毎日使っている型だけです。だから「できること」と「できないこと」を、実体験に基づいてはっきりお伝えできます。
             </p>
           </div>
           <a href="/company" class="inline-block mt-6 text-cyan-300 font-bold hover:text-cyan-200 transition-colors">会社紹介を見る →</a>
@@ -423,18 +641,18 @@ const faqs = [
     </div>
   </section>
 
-  {/* 9. FAQ */}
-  <section class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
+  {/* 10. FAQ */}
+  <section class="relative py-20 md:py-28 bg-slate-950 overflow-hidden">
     <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
-    <span class="watermark top-4 -left-6" aria-hidden="true">FAQ</span>
+    <span class="watermark top-4 -right-6" aria-hidden="true">FAQ</span>
     <div class="container mx-auto px-6 max-w-4xl relative z-10">
       <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">FAQ</span>
       <h2 class="text-3xl md:text-4xl font-black text-white">よくあるご質問</h2>
 
       <div class="mt-12 space-y-4">
         {faqs.map((faq) => (
-          <details class="group bg-slate-950/60 rounded-xl border border-slate-700/60 overflow-hidden">
-            <summary class="flex items-center justify-between gap-4 px-6 py-5 cursor-pointer list-none text-white font-bold leading-snug">
+          <details class="group bg-slate-900/60 rounded-xl border border-slate-700/60 overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 px-6 py-5 cursor-pointer list-none text-white font-bold leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-300">
               <span><span class="text-cyan-400 font-mono mr-3">Q.</span>{faq.q}</span>
               <span class="text-cyan-400 shrink-0 transition-transform duration-300 group-open:rotate-45 text-xl font-light" aria-hidden="true">＋</span>
             </summary>
@@ -445,60 +663,68 @@ const faqs = [
     </div>
   </section>
 
-  {/* 10. クロージングCTA + フォーム */}
-  <section id="contact" class="relative py-20 md:py-28 bg-slate-950 overflow-hidden">
+  {/* 11. クロージングCTA + フォーム（無料棚卸しの申し込み） */}
+  <section id="contact" class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
     <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
     <div class="absolute inset-0 pointer-events-none">
       <div class="hidden md:block absolute bottom-[-20%] left-[-10%] w-[400px] h-[400px] bg-blue-600 rounded-full blur-[120px] opacity-30"></div>
     </div>
     <div class="container mx-auto px-6 max-w-2xl relative z-10">
       <div class="text-center mb-12">
-        <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Free Consultation</span>
-        <h2 class="text-3xl md:text-4xl font-black text-white leading-snug">まずは30分、<br class="md:hidden" />無料でご相談ください</h2>
-        <p class="mt-6 text-slate-300 leading-relaxed">
-          オンラインで現状をお聞きし、「御社ならどこから始めるか」の見立てをその場でお話しします。売り込みはしません。<br />
-          なお、品質維持のため<strong class="text-white">顧問契約は5社まで</strong>とさせていただいています。
+        <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Free Check</span>
+        <h2 class="text-3xl md:text-4xl font-black text-white leading-snug">まずは1時間、<br class="md:hidden" />無料の棚卸しから</h2>
+        <p class="mt-6 text-slate-300 leading-relaxed text-left sm:text-center">
+          社内で、だれが・どんなAIや自動化を使っているかを、1時間で一緒に洗い出します。
+          止まると困るもの・危ないものに印を付けて、A4 1枚の報告書にまとめてお渡しします。
+          費用はかかりません。無料でお受けするのは<strong class="text-white">先着5社まで</strong>です。
         </p>
+        <ul class="mt-6 inline-flex flex-col items-start gap-2 text-sm text-slate-400 font-bold text-left">
+          <li class="flex gap-2"><span class="text-cyan-400 shrink-0" aria-hidden="true">✓</span>パスワードやログイン情報はお聞きしません</li>
+          <li class="flex gap-2"><span class="text-cyan-400 shrink-0" aria-hidden="true">✓</span>報告書をお渡しして終わり。こちらから契約のご案内はしません</li>
+          <li class="flex gap-2"><span class="text-cyan-400 shrink-0" aria-hidden="true">✓</span>オンラインでも、ご訪問でも</li>
+        </ul>
       </div>
 
       {/* 送信先はPages Function（/api/contact）。Turnstile検証を通ったものだけFormspreeへ転送される */}
-      <form action="/api/contact" method="POST" class="space-y-6 bg-slate-900/70 p-8 rounded-xl border border-slate-700/60 shadow-2xl shadow-blue-950/30">
-        {/* contactページと同じFormspreeを共用。LP経由を見分けるためのフラグ */}
-        <input type="hidden" name="form_source" value="advisor-lp" />
-        <input type="hidden" name="_subject" value="【AI顧問LP】無料相談の申込" />
+      <form action="/api/contact" method="POST" class="space-y-6 bg-slate-950/70 p-6 sm:p-8 rounded-xl border border-slate-700/60 shadow-2xl shadow-blue-950/30">
+        {/* contactページと同じFormspreeを共用。主治医の無料棚卸しからの申し込みだと見分けるためのフラグ
+            （以前のAI顧問LPの 30分無料相談 は advisor-lp だった） */}
+        <input type="hidden" name="form_source" value="advisor-tanaoroshi" />
+        <input type="hidden" name="_subject" value="【AIの主治医】無料棚卸し（1時間）の申込" />
 
         <div>
           <label for="company" class="block text-sm font-bold text-slate-300 mb-2">会社名</label>
-          <input type="text" name="company" id="company" required class="w-full px-4 py-3 rounded-lg bg-slate-800/70 text-white border border-slate-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 outline-none transition-all" />
+          <input type="text" name="company" id="company" required autocomplete="organization" class="w-full px-4 py-3 rounded-lg bg-slate-800/70 text-white border border-slate-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 outline-none transition-all" />
         </div>
 
         <div>
           <label for="name" class="block text-sm font-bold text-slate-300 mb-2">お名前</label>
-          <input type="text" name="name" id="name" required class="w-full px-4 py-3 rounded-lg bg-slate-800/70 text-white border border-slate-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 outline-none transition-all" />
+          <input type="text" name="name" id="name" required autocomplete="name" class="w-full px-4 py-3 rounded-lg bg-slate-800/70 text-white border border-slate-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 outline-none transition-all" />
         </div>
 
         <div>
           <label for="email" class="block text-sm font-bold text-slate-300 mb-2">メールアドレス</label>
-          <input type="email" name="email" id="email" required class="w-full px-4 py-3 rounded-lg bg-slate-800/70 text-white border border-slate-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 outline-none transition-all" />
+          <input type="email" name="email" id="email" required autocomplete="email" class="w-full px-4 py-3 rounded-lg bg-slate-800/70 text-white border border-slate-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 outline-none transition-all" />
         </div>
 
         <div>
-          <label for="message" class="block text-sm font-bold text-slate-300 mb-2">ご相談内容 <span class="text-slate-400 font-normal">（任意・一言でOKです）</span></label>
-          <textarea name="message" id="message" rows="4" class="w-full px-4 py-3 rounded-lg bg-slate-800/70 text-white border border-slate-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 outline-none transition-all" placeholder="例: 見積書作成に毎日2時間かかっていて、AIで楽にできないか相談したい"></textarea>
+          <label for="message" class="block text-sm font-bold text-slate-300 mb-2">思い当たるツール・ご希望の日時 <span class="text-slate-400 font-normal">（任意・無くても大丈夫です）</span></label>
+          <textarea name="message" id="message" rows="4" class="w-full px-4 py-3 rounded-lg bg-slate-800/70 text-white border border-slate-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 outline-none transition-all" placeholder="例: 社員が作った Excel のマクロと、毎朝の自動メールがいくつかあります。平日の夜に1時間お願いしたいです"></textarea>
+          <p class="mt-2 text-slate-400 text-xs leading-relaxed">パスワードやお客様の個人情報は書かないでください。</p>
         </div>
 
         <FormSpamGuard />
 
         <FormPrivacyNote />
 
-        <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold py-4 rounded-lg shadow-lg shadow-blue-900/50 hover:shadow-xl transition-all transform hover:-translate-y-0.5">
-          無料相談を申し込む（1営業日以内にご返信）
+        <button type="submit" class="w-full px-4 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold py-4 rounded-lg shadow-lg shadow-blue-900/50 transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
+          無料棚卸しを申し込む（1営業日以内にご返信）
         </button>
       </form>
 
       <p class="mt-6 text-center text-slate-400 text-sm">
         {/* email_off: Cloudflareのメール難読化を無効化（View Transitions遷移後にデコードが再実行されず、リンクが壊れるため） */}
-        メールでのお問い合わせも受け付けています: <Fragment set:html={`<!--email_off--><a href="mailto:${SITE_DATA.email}" class="text-cyan-400 hover:text-cyan-300">${SITE_DATA.email}</a><!--/email_off-->`} />
+        メールでのお申し込みも受け付けています（「無料棚卸しの申し込み」とお書きください）: <Fragment set:html={`<!--email_off--><a href="mailto:${SITE_DATA.email}" class="text-cyan-400 hover:text-cyan-300">${SITE_DATA.email}</a><!--/email_off-->`} />
       </p>
     </div>
   </section>

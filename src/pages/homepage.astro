@@ -104,11 +104,13 @@ const monthlyPlans = [
     note: '「とりあえず名刺代わりに1枚あればいい」ならこれで十分です',
   },
   {
-    name: 'ライト',
+    // 見守りつきのおすすめ。見守りの3点は /advisor（AIの主治医）の見張りと同じ型
+    name: 'ライト（見守りつき）',
     price: '月 5,000円',
-    unit: '月次レポート＋改善1箇所',
+    unit: '見守り＋月次レポート＋改善1箇所',
     featured: true,
     items: [
+      '見守り: 毎日サイトが開けるかを確かめ、週1回フォームにテスト送信。ドメインと証明書（SSL）の期限も見張ります',
       '月次レポート（検索からの流入・キーワード・掲載順位・表示速度・来月の打ち手）',
       '毎月1箇所、レポートで見つかった改善をこちらで実施します',
       'AI検索（ChatGPTなど）からの流入も計測・対策',
@@ -159,7 +161,7 @@ const flow = [
   { step: '03', title: '構成案のご確認', desc: '「どのページに何を書くか」を先に固めます。作ってから大きく直す手戻りを防ぎます。' },
   { step: '04', title: '制作・テスト確認', desc: '仮のURLで実物をご確認いただき、文言や配色を調整します。' },
   { step: '05', title: '独自ドメインで公開', desc: 'ドメイン・SSLの設定を代行して公開。公開後2週間は無償で調整します。' },
-  { step: '06', title: '（任意）月額で育てる', desc: '毎月レポートを見ながら1箇所ずつ直していきます。不要ならここで終わりで大丈夫です。' },
+  { step: '06', title: '（任意）月額で見守り・育てる', desc: '毎日サイトを見張り、毎月レポートを見ながら1箇所ずつ直していきます。不要ならここで終わりで大丈夫です。' },
 ];
 
 // FAQ（構造化データにもそのまま使う）
@@ -201,7 +203,7 @@ const faqs = [
 
 <Layout
   title="ホームページ制作 — 月額0円・20,000円から"
-  description="中小企業・個人事業のホームページ制作。静的サイト（Astro＋Cloudflare）で、レンタルサーバー代も保守費もかからない構成に。制作は20,000円から。育てたい方だけ、月5,000円で毎月1箇所ずつ検索データをもとに改善します。無料サイト診断受付中。"
+  description="中小企業・個人事業のホームページ制作。静的サイト（Astro＋Cloudflare）で、レンタルサーバー代も保守費もかからない構成に。制作は20,000円から。ご希望の方だけ、月5,000円でサイトを毎日見守り、毎月1箇所ずつ検索データをもとに改善します。無料サイト診断受付中。"
 >
 
   {/* 検索結果にQ&Aとして出るための構造化データ。上の faqs 配列をそのまま使うので内容がずれない */}
@@ -242,7 +244,7 @@ const faqs = [
 
       <p class="mt-6 text-slate-300 text-lg leading-relaxed max-w-2xl">
         制作は<strong class="text-white">20,000円から</strong>。レンタルサーバー代も保守費もかかりません（ドメイン代・年1,500円前後のみ）。
-        育てたい方だけ、<strong class="text-white">月5,000円で毎月1箇所ずつ</strong>検索データをもとに改善します。
+        見守りと改善をご希望の方だけ、<strong class="text-white">月5,000円で毎日サイトを見張り、毎月1箇所ずつ</strong>検索データをもとに直します。
         やめても、サイトは止まりません。
       </p>
 
@@ -305,7 +307,7 @@ const faqs = [
           <p class="font-mono text-slate-400 text-sm tracking-widest mb-6">従来型（WordPressなど）</p>
           <ol class="flex flex-col md:flex-row md:items-center gap-3 md:gap-2">
             {flowCms.map((step, i) => (
-              <li class="contents">
+              <li class="contents" role="listitem">
                 <span class="flex-1 block bg-slate-800/70 border border-slate-600/60 rounded-lg px-4 py-3 text-center text-slate-200 font-bold text-sm">{step}</span>
                 {i < flowCms.length - 1 && (
                   <span aria-hidden="true" class="text-slate-500 text-center rotate-90 md:rotate-0 shrink-0 font-black">→</span>
@@ -322,7 +324,7 @@ const faqs = [
           <p class="font-mono text-cyan-400 text-sm tracking-widest mb-6">静的サイト（当方の標準）</p>
           <ol class="flex flex-col md:flex-row md:items-center gap-3 md:gap-2">
             {flowStatic.map((step, i) => (
-              <li class="contents">
+              <li class="contents" role="listitem">
                 <span class="flex-1 block bg-slate-800/70 border border-cyan-500/30 rounded-lg px-4 py-3 text-center text-slate-100 font-bold text-sm">{step}</span>
                 {i < flowStatic.length - 1 && (
                   <span aria-hidden="true" class="text-cyan-500 text-center rotate-90 md:rotate-0 shrink-0 font-black">→</span>
@@ -407,8 +409,8 @@ const faqs = [
     </div>
   </section>
 
-  {/* 5. 月額プラン（このページの主役） */}
-  <section class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
+  {/* 5. 月額プラン（このページの主役）。/advisor の「ホームページだけを見守りたい方へ」から #monthly で来る */}
+  <section id="monthly" class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
     <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
     <span class="watermark top-4 -left-6" aria-hidden="true">GROWTH</span>
     <div class="container mx-auto px-6 max-w-6xl relative z-10">
@@ -419,13 +421,14 @@ const faqs = [
         ホームページは、公開した日がいちばん見られていない状態です。
         とはいえ、送られてくるだけのレポートは読まれずに終わります。だから当方が月額でお売りするのは、紙ではなく
         <strong class="text-white">「毎月1箇所、こちらで直す」という作業そのもの</strong>です。
+        あわせて、サイトが開けるか・フォームが届くかを毎日見張ります。
       </p>
 
       <div class="mt-12 grid md:grid-cols-3 gap-6 items-stretch">
         {monthlyPlans.map((plan) => (
           <div class={`relative rounded-2xl p-8 flex flex-col border ${plan.featured ? 'bg-slate-950/80 border-cyan-500/50 shadow-2xl shadow-cyan-950/40' : 'bg-slate-950/50 border-slate-700/60'}`}>
             {plan.featured && (
-              <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs font-bold rounded-full whitespace-nowrap">おすすめ</span>
+              <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs font-bold rounded-full whitespace-nowrap">おすすめ・見守りつき</span>
             )}
             <h3 class="text-xl font-bold text-white">{plan.name}</h3>
             <p class="mt-4 text-3xl font-black text-white">{plan.price}</p>
@@ -445,6 +448,15 @@ const faqs = [
       <p class="mt-8 text-slate-400 text-sm leading-relaxed">
         月額はいつでも解約できます。解約してもサイトは止まりません。他社で作られたサイトでも、月額サポートだけのご契約を承ります。
       </p>
+
+      {/* 社内に自作のAIツールや自動化があるお客様は、ホームページと合わせて /advisor（AIの主治医）で見守る */}
+      <div class="mt-6 bg-blue-500/10 border border-blue-500/20 rounded-xl p-6">
+        <p class="text-slate-200 text-sm leading-relaxed">
+          <strong class="text-white">社内に自作のAIツールや自動化もある方へ</strong> —
+          Excel のマクロや毎朝の自動メールなども、まとめて見守る「AIの主治医」（月1.5万円から）をご用意しています。
+          <a href="/advisor" class="font-bold text-cyan-300 underline underline-offset-2 hover:text-cyan-200">AIの主治医を見る</a>
+        </p>
+      </div>
 
       {/* レポートの中身 */}
       <div class="mt-16 bg-slate-950/60 rounded-2xl border border-slate-700/60 p-8 md:p-10">
