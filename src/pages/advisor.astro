@@ -216,6 +216,27 @@ const flow = [
   { step: '04', title: '毎月の見守り', when: '月額', desc: '最初の月に見張りを取り付け、毎日自動で見張ります。止まったらその日のうちに気づき、ご連絡して原因を調べます。月1回 A4 1枚の報告をお届けします。' },
 ];
 
+// 無料棚卸しの報告書の見本。架空の会社の例で、画面にも必ずそう書く（実在のお客様の内容は載せない）。
+// 印の3つ（すぐ手当て／3か月以内／今は大丈夫）は、上の flow の STEP 02 と揃えること
+type Signal = 'now' | 'soon' | 'ok';
+const signals: Record<Signal, { label: string; class: string }> = {
+  now: { label: 'すぐ手当て', class: 'bg-red-50 text-red-800 border-red-300' },
+  soon: { label: '3か月以内', class: 'bg-amber-50 text-amber-900 border-amber-300' },
+  ok: { label: '今は大丈夫', class: 'bg-emerald-50 text-emerald-800 border-emerald-300' },
+};
+const sampleRows: { name: string; owner: string; relies: string; signal: Signal; note: string }[] = [
+  { name: '毎朝の売上集計メール', owner: '退職した社員', relies: 'Excel のマクロ', signal: 'now', note: '直せる人がいない。止まると朝の会議の数字が出ない' },
+  { name: '問い合わせの自動返信', owner: '外の会社', relies: 'Zapier', signal: 'now', note: '止まったときの連絡先と、保守の範囲が分からない' },
+  { name: '見積書の下書き', owner: '営業の社員', relies: 'ChatGPT', signal: 'soon', note: 'お客様の名前を入れてよいか、社内の決まりが無い' },
+  { name: '在庫表への転記', owner: '事務の社員', relies: 'Google スプレッドシート', signal: 'soon', note: '説明書が無く、作った人しか直せない' },
+  { name: '会議の議事録', owner: '各自', relies: '文字起こしのAI', signal: 'ok', note: '止まっても、手作業ですぐ戻せる' },
+];
+const sampleTodos = [
+  '売上集計のマクロの控えを取り、手作業での出し方を1枚に書く',
+  '自動返信を作った会社に、保守の範囲と連絡先を確かめる',
+  'AIに入れてよい情報・いけない情報の決まりを1枚にまとめる',
+];
+
 // FAQ
 const faqs = [
   {
@@ -313,6 +334,11 @@ const faqs = [
           料金を見る
         </a>
       </div>
+      <p class="mt-6">
+        <a href="#report-sample" class="font-bold text-cyan-300 underline underline-offset-4 hover:text-cyan-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+          お渡しする報告書の見本を見る
+        </a>
+      </p>
 
       <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400 font-bold">
         <li class="flex items-center gap-2"><span class="text-cyan-400" aria-hidden="true">✓</span>パスワードをお預かりしません</li>
@@ -594,6 +620,51 @@ const faqs = [
           </li>
         ))}
       </ol>
+
+      {/* 報告書の見本。紙に見せるため、ここだけ白地にする。スマホでは表の行をカードに組み替える */}
+      <div id="report-sample" class="mt-20">
+        <h3 class="text-xl md:text-2xl font-bold text-white">無料棚卸しでお渡しする、報告書の見本</h3>
+        <p class="mt-3 text-slate-400 leading-relaxed max-w-3xl">
+          1時間の聞き取りのあと、このような A4 1枚をお送りします。
+          <strong class="text-slate-200">内容は、架空の会社（従業員20人の卸売業）の例です。</strong>
+        </p>
+
+        <div class="mt-8 rounded-xl bg-white text-slate-800 p-5 sm:p-8 md:p-10 shadow-2xl shadow-blue-950/40">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b-2 border-slate-800 pb-4">
+            <p class="text-lg md:text-xl font-black text-slate-900">AIと自動化の棚卸し 報告書</p>
+            <p class="text-sm font-bold text-slate-600">見本（架空の会社）</p>
+          </div>
+
+          <h4 class="mt-6 font-bold text-slate-900">1. 社内の一覧と、信号の印</h4>
+          <ul class="mt-3 divide-y divide-slate-200 border-y border-slate-200">
+            {sampleRows.map((r) => (
+              <li class="py-4 grid gap-x-5 gap-y-2 md:grid-cols-[7rem_13rem_1fr] md:items-center">
+                <span class={`justify-self-start px-3 py-1 rounded-full border text-xs font-bold whitespace-nowrap ${signals[r.signal].class}`}>{signals[r.signal].label}</span>
+                <span>
+                  <span class="block font-bold text-slate-900">{r.name}</span>
+                  <span class="block mt-0.5 text-xs text-slate-600">作った人: {r.owner}／{r.relies}</span>
+                </span>
+                <span class="text-sm leading-relaxed text-slate-700">{r.note}</span>
+              </li>
+            ))}
+          </ul>
+
+          <h4 class="mt-8 font-bold text-slate-900">2. まずやること3つ</h4>
+          <ol class="mt-3 space-y-2">
+            {sampleTodos.map((todo, i) => (
+              <li class="flex gap-3 text-sm leading-relaxed text-slate-700">
+                <span class="font-mono font-black text-blue-700" aria-hidden="true">{i + 1}</span>{todo}
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="mt-8 text-center">
+          <a href="#contact" class="inline-block px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold rounded-full shadow-lg shadow-blue-900/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
+            無料棚卸しを申し込む
+          </a>
+        </div>
+      </div>
     </div>
   </section>
 
