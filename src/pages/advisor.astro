@@ -12,9 +12,9 @@ const toJsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c'
 
 // 「AIの主治医」のページ（アドレスは以前のAI顧問のLPと同じ /advisor）。
 // 画面の決まりは design-system/MASTER.md と design-system/pages/advisor.md。
-// 文言と約束は、お客様に渡す無料棚卸しの説明資料と揃えること。
+// 文言と約束は、お客様に渡す無料点検の説明資料と揃えること。
 // 値段は税別。見守りの3つは1か月ごとの更新・縛りなし。
-// 無料棚卸しは先着5社。埋まったら「先着5社」で grep して全部直す
+// 無料点検は先着5社。埋まったら「先着5社」で grep して全部直す
 // （このページのファーストビュー・meta description・料金の STEP 0・フォームの説明、index.astro の要点、services.astro の帯）
 // 「止まったら」の約束は「その日のうちに気づき、ご連絡して原因を調べる」まで。直す時期は約束しない
 // （24時間の復旧はしない・最初のご連絡は遅くとも翌日の夜。FAQ と揃える）
@@ -86,11 +86,11 @@ const steps: { step: string; title: string; lead: string; cols: string; plans: P
   {
     step: 'STEP 0〜1',
     title: 'まず知る、全部を診る',
-    lead: '最初の1時間は無料です。全部を点検したい方だけ、有償の健康診断に進みます。',
+    lead: '無料点検は、お話を伺って全体をつかむ1時間です。中身まで詳しく調べたい方だけ、有償の健康診断に進みます。',
     cols: 'md:grid-cols-2',
     plans: [
       {
-        name: '無料棚卸し',
+        name: 'AI・自動化の無料点検',
         prices: [{ value: '0円' }],
         unit: '1時間・先着5社',
         items: [
@@ -108,7 +108,7 @@ const steps: { step: string; title: string; lead: string; cols: string; plans: P
         ],
         unit: '単発・2〜3週間',
         items: [
-          '画面共有で中身まで見せていただき、全部を点検します',
+          '画面共有で中身まで見せていただき、1本ずつ詳しく調べます',
           'カルテ: AIと自動化の一覧／赤信号（キーの直書き・個人情報・作った人の不在・提供終了の予定など）',
           '止まったときの手作業の戻し方',
           '直す順番トップ3と見積。報告会（30〜60分）でご説明します',
@@ -210,10 +210,31 @@ const notDo = [
 
 // ご利用の流れ
 const flow = [
-  { step: '01', title: '無料棚卸し', when: '1時間', desc: 'AIのサービス、Excel のマクロ、社員が作ったツール、外注した仕組みなど、7つの入口から順に伺い、見つかった仕組みを5つの問いで確かめます。' },
+  { step: '01', title: '無料点検', when: '1時間', desc: 'AIのサービス、Excel のマクロ、社員が作ったツール、外注した仕組みなど、7つの入口から順に伺い、見つかった仕組みを5つの問いで確かめます。' },
   { step: '02', title: '報告書', when: '3営業日以内', desc: '社内の一覧・信号の印（すぐ手当て／3か月以内／今は大丈夫）・まずやること3つを、A4 1枚でお送りします。ここで終わりで大丈夫です。' },
-  { step: '03', title: '健康診断', when: 'ご希望の方だけ', desc: '2〜3週間で中身まで点検し、カルテと直す順番・見積をお出しします。対象が数本なら、診断を飛ばして見守りから始められます。' },
+  { step: '03', title: '健康診断', when: 'ご希望の方だけ', desc: '2〜3週間で中身まで詳しく調べ、カルテと直す順番・見積をお出しします。対象が数本なら、診断を飛ばして見守りから始められます。' },
   { step: '04', title: '毎月の見守り', when: '月額', desc: '最初の月に見張りを取り付け、毎日自動で見張ります。止まったらその日のうちに気づき、ご連絡して原因を調べます。月1回 A4 1枚の報告をお届けします。' },
+];
+
+// 無料点検の報告書の見本。架空の会社の例で、画面にも必ずそう書く（実在のお客様の内容は載せない）。
+// 印の3つ（すぐ手当て／3か月以内／今は大丈夫）は、上の flow の STEP 02 と揃えること
+type Signal = 'now' | 'soon' | 'ok';
+const signals: Record<Signal, { label: string; class: string }> = {
+  now: { label: 'すぐ手当て', class: 'bg-red-50 text-red-800 border-red-300' },
+  soon: { label: '3か月以内', class: 'bg-amber-50 text-amber-900 border-amber-300' },
+  ok: { label: '今は大丈夫', class: 'bg-emerald-50 text-emerald-800 border-emerald-300' },
+};
+const sampleRows: { name: string; owner: string; relies: string; signal: Signal; note: string }[] = [
+  { name: '毎朝の売上集計メール', owner: '退職した社員', relies: 'Excel のマクロ', signal: 'now', note: '直せる人がいない。止まると朝の会議の数字が出ない' },
+  { name: '問い合わせの自動返信', owner: '外の会社', relies: 'Zapier', signal: 'now', note: '止まったときの連絡先と、保守の範囲が分からない' },
+  { name: '見積書の下書き', owner: '営業の社員', relies: 'ChatGPT', signal: 'soon', note: 'お客様の名前を入れてよいか、社内の決まりが無い' },
+  { name: '在庫表への転記', owner: '事務の社員', relies: 'Google スプレッドシート', signal: 'soon', note: '説明書が無く、作った人しか直せない' },
+  { name: '会議の議事録', owner: '各自', relies: '文字起こしのAI', signal: 'ok', note: '止まっても、手作業ですぐ戻せる' },
+];
+const sampleTodos = [
+  '売上集計のマクロの控えを取り、手作業での出し方を1枚に書く',
+  '自動返信を作った会社に、保守の範囲と連絡先を確かめる',
+  'AIに入れてよい情報・いけない情報の決まりを1枚にまとめる',
 ];
 
 // FAQ
@@ -235,7 +256,7 @@ const faqs = [
     a: 'ありません。見守りライト・主治医・主治医＋顧問のどれも1か月ごとの更新で、1か月前にご連絡いただければ解約できます。',
   },
   {
-    q: '無料棚卸しのあとに、営業されませんか？',
+    q: '無料点検のあとに、営業されませんか？',
     a: '報告書をお渡しして終わりです。こちらから契約のご案内はしません。ご相談は、ご希望があったときだけお受けします。',
   },
   {
@@ -248,14 +269,14 @@ const faqs = [
   },
   {
     q: '対応地域はどこまでですか？',
-    a: 'オンラインで全国に対応します。無料棚卸しは、ご訪問でも承ります（地域によってはご相談ください）。',
+    a: 'オンラインで全国に対応します。無料点検は、ご訪問でも承ります（地域によってはご相談ください）。',
   },
 ];
 ---
 
 <Layout
   title="AIの主治医 — 社内のAIと自動化の見守り 月1.5万円から"
-  description="社内で作ったAIツールや自動化を一覧にし、毎日見張り、止まったらその日のうちに気づいてご連絡する「AIの主治医」。見守りは月1.5万円から・1か月ごとの更新で縛りなし。パスワードはお預かりしません。まずは無料の棚卸し（1時間・先着5社）から。"
+  description="社内で作ったAIツールや自動化を一覧にし、毎日見張り、止まったらその日のうちに気づいてご連絡する「AIの主治医」。見守りは月1.5万円から・1か月ごとの更新で縛りなし。パスワードはお預かりしません。まずは無料点検（1時間・先着5社）から。"
 >
 
   {/* 検索結果にQ&Aとして出るための構造化データ。上の faqs 配列をそのまま使うので内容がずれない。
@@ -307,17 +328,23 @@ const faqs = [
 
       <div class="mt-10 flex flex-col sm:flex-row items-start sm:items-center gap-4">
         <a href="#contact" class="px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold rounded-full shadow-lg shadow-blue-900/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900">
-          無料棚卸し（1時間）を申し込む
+          無料点検を申し込む
         </a>
         <a href="#price" class="px-8 py-4 border border-slate-600 text-slate-200 font-bold rounded-full hover:border-cyan-400 hover:text-cyan-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
           料金を見る
         </a>
       </div>
+      <p class="mt-6">
+        <a href="#report-sample" class="font-bold text-cyan-300 underline underline-offset-4 hover:text-cyan-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+          お渡しする報告書の見本を見る
+        </a>
+      </p>
+      <p class="mt-3 text-slate-400 text-sm leading-relaxed max-w-2xl">無料点検: 社内で使っているAIや自動化を1時間で確認し、結果をA4 1枚の報告書でお渡しします。</p>
 
       <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400 font-bold">
         <li class="flex items-center gap-2"><span class="text-cyan-400" aria-hidden="true">✓</span>パスワードをお預かりしません</li>
         <li class="flex items-center gap-2"><span class="text-cyan-400" aria-hidden="true">✓</span>1か月ごとの更新・縛りなし</li>
-        <li class="flex items-center gap-2"><span class="text-cyan-400" aria-hidden="true">✓</span>無料棚卸しは先着5社</li>
+        <li class="flex items-center gap-2"><span class="text-cyan-400" aria-hidden="true">✓</span>無料点検は先着5社</li>
       </ul>
     </div>
   </section>
@@ -340,7 +367,7 @@ const faqs = [
       </ul>
 
       <p class="mt-10 text-slate-300 text-lg leading-relaxed max-w-3xl">
-        ひとつでも当てはまれば、棚卸しをする意味があります。
+        ひとつでも当てはまれば、点検をする意味があります。
         目安として、<strong class="text-white">従業員10〜50人ほどで、IT専任の担当の方がいない会社</strong>を想定しています。
       </p>
     </div>
@@ -486,7 +513,7 @@ const faqs = [
     <span class="watermark top-4 -right-6" aria-hidden="true">PRICE</span>
     <div class="container mx-auto px-6 max-w-6xl relative z-10">
       <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Service & Price</span>
-      <h2 class="text-3xl md:text-4xl font-black text-white">無料の棚卸しから、毎月の見守りまで</h2>
+      <h2 class="text-3xl md:text-4xl font-black text-white">無料点検から、毎月の見守りまで</h2>
       <p class="mt-4 text-slate-400 font-bold">すべて税別。月額は1か月ごとの更新で、1か月前のご連絡で解約できます（長期の縛りはありません）。</p>
 
       <div class="mt-14 space-y-16">
@@ -594,6 +621,51 @@ const faqs = [
           </li>
         ))}
       </ol>
+
+      {/* 報告書の見本。紙に見せるため、ここだけ白地にする。スマホでは表の行をカードに組み替える */}
+      <div id="report-sample" class="mt-20">
+        <h3 class="text-xl md:text-2xl font-bold text-white">無料点検でお渡しする、報告書の見本</h3>
+        <p class="mt-3 text-slate-400 leading-relaxed max-w-3xl">
+          1時間の聞き取りのあと、このような A4 1枚をお送りします。
+          <strong class="text-slate-200">内容は、架空の会社（従業員20人の卸売業）の例です。</strong>
+        </p>
+
+        <div class="mt-8 rounded-xl bg-white text-slate-800 p-5 sm:p-8 md:p-10 shadow-2xl shadow-blue-950/40">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b-2 border-slate-800 pb-4">
+            <p class="text-lg md:text-xl font-black text-slate-900">AI・自動化の無料点検 報告書</p>
+            <p class="text-sm font-bold text-slate-600">見本（架空の会社）</p>
+          </div>
+
+          <h4 class="mt-6 font-bold text-slate-900">1. 社内の一覧と、信号の印</h4>
+          <ul class="mt-3 divide-y divide-slate-200 border-y border-slate-200">
+            {sampleRows.map((r) => (
+              <li class="py-4 grid gap-x-5 gap-y-2 md:grid-cols-[7rem_13rem_1fr] md:items-center">
+                <span class={`justify-self-start px-3 py-1 rounded-full border text-xs font-bold whitespace-nowrap ${signals[r.signal].class}`}>{signals[r.signal].label}</span>
+                <span>
+                  <span class="block font-bold text-slate-900">{r.name}</span>
+                  <span class="block mt-0.5 text-xs text-slate-600">作った人: {r.owner}／{r.relies}</span>
+                </span>
+                <span class="text-sm leading-relaxed text-slate-700">{r.note}</span>
+              </li>
+            ))}
+          </ul>
+
+          <h4 class="mt-8 font-bold text-slate-900">2. まずやること3つ</h4>
+          <ol class="mt-3 space-y-2">
+            {sampleTodos.map((todo, i) => (
+              <li class="flex gap-3 text-sm leading-relaxed text-slate-700">
+                <span class="font-mono font-black text-blue-700" aria-hidden="true">{i + 1}</span>{todo}
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="mt-8 text-center">
+          <a href="#contact" class="inline-block px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold rounded-full shadow-lg shadow-blue-900/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
+            無料点検を申し込む
+          </a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -664,7 +736,7 @@ const faqs = [
     </div>
   </section>
 
-  {/* 11. クロージングCTA + フォーム（無料棚卸しの申し込み） */}
+  {/* 11. クロージングCTA + フォーム（無料点検の申し込み） */}
   <section id="contact" class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
     <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
     <div class="absolute inset-0 pointer-events-none">
@@ -673,10 +745,10 @@ const faqs = [
     <div class="container mx-auto px-6 max-w-2xl relative z-10">
       <div class="text-center mb-12">
         <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Free Check</span>
-        <h2 class="text-3xl md:text-4xl font-black text-white leading-snug">まずは1時間、<br class="md:hidden" />無料の棚卸しから</h2>
+        <h2 class="text-3xl md:text-4xl font-black text-white leading-snug">AI・自動化の<br class="md:hidden" />無料点検</h2>
         <p class="mt-6 text-slate-300 leading-relaxed text-left sm:text-center">
-          社内で、だれが・どんなAIや自動化を使っているかを、1時間で一緒に洗い出します。
-          止まると困るもの・危ないものに印を付けて、A4 1枚の報告書にまとめてお渡しします。
+          社内で使っているAIや自動化を1時間で確認し、結果をA4 1枚の報告書でお渡しします。
+          だれが何を使っているかを一緒に洗い出し、止まると困るもの・危ないものに印を付けます。
           費用はかかりません。無料でお受けするのは<strong class="text-white">先着5社まで</strong>です。
         </p>
         <ul class="mt-6 inline-flex flex-col items-start gap-2 text-sm text-slate-400 font-bold text-left">
@@ -688,10 +760,10 @@ const faqs = [
 
       {/* 送信先はPages Function（/api/contact）。Turnstile検証を通ったものだけFormspreeへ転送される */}
       <form action="/api/contact" method="POST" class="space-y-6 bg-slate-950/70 p-6 sm:p-8 rounded-xl border border-slate-700/60 shadow-2xl shadow-blue-950/30">
-        {/* contactページと同じFormspreeを共用。主治医の無料棚卸しからの申し込みだと見分けるためのフラグ
+        {/* contactページと同じFormspreeを共用。主治医の無料点検からの申し込みだと見分けるためのフラグ
             （以前のAI顧問LPの 30分無料相談 は advisor-lp だった） */}
         <input type="hidden" name="form_source" value="advisor-tanaoroshi" />
-        <input type="hidden" name="_subject" value="【AIの主治医】無料棚卸し（1時間）の申込" />
+        <input type="hidden" name="_subject" value="【AIの主治医】無料点検（1時間）の申込" />
 
         <div>
           <label for="company" class="block text-sm font-bold text-slate-300 mb-2">会社名</label>
@@ -719,13 +791,13 @@ const faqs = [
         <FormPrivacyNote />
 
         <button type="submit" class="w-full px-4 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold py-4 rounded-lg shadow-lg shadow-blue-900/50 transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
-          無料棚卸しを申し込む（1営業日以内にご返信）
+          無料点検を申し込む（1営業日以内にご返信）
         </button>
       </form>
 
       <p class="mt-6 text-center text-slate-400 text-sm">
         {/* email_off: Cloudflareのメール難読化を無効化（View Transitions遷移後にデコードが再実行されず、リンクが壊れるため） */}
-        メールでのお申し込みも受け付けています（「無料棚卸しの申し込み」とお書きください）: <Fragment set:html={`<!--email_off--><a href="mailto:${SITE_DATA.email}" class="text-cyan-400 hover:text-cyan-300">${SITE_DATA.email}</a><!--/email_off-->`} />
+        メールでのお申し込みも受け付けています（「無料点検の申し込み」とお書きください）: <Fragment set:html={`<!--email_off--><a href="mailto:${SITE_DATA.email}" class="text-cyan-400 hover:text-cyan-300">${SITE_DATA.email}</a><!--/email_off-->`} />
       </p>
     </div>
   </section>

@@ -5,7 +5,7 @@ category: Webサイト制作
 tech: [WordPress, レスポンシブデザイン, お問い合わせフォーム]
 date: 2026-07-27
 accent: rose
-featured: false
+featured: true
 ---
 
 ## 概要
