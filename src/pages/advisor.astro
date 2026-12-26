@@ -602,42 +602,24 @@ const faqs = [
     <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
     <span class="watermark top-4 -left-6" aria-hidden="true">DOCTOR</span>
     <div class="container mx-auto px-6 max-w-5xl relative z-10">
-      <div class="flex flex-col md:flex-row items-center gap-12">
-        <div class="w-full max-w-xs md:w-1/3">
-          <div class="aspect-[3/4] rounded-lg overflow-hidden shadow-lg relative bg-slate-900 ring-1 ring-slate-700/60">
-            <img
-              src="/company/representative.webp"
-              alt={`代表 ${SITE_DATA.president}`}
-              width="900"
-              height="1200"
-              loading="lazy"
-              class="absolute inset-0 w-full h-full object-cover"
-            />
-            <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-transparent"></div>
-            <div class="absolute inset-x-0 bottom-0 p-5 text-center">
-              <p class="text-white font-bold text-lg">{SITE_DATA.president}</p>
-              <p class="text-slate-400 text-[11px] tracking-[0.25em] mt-1.5">YOUR AI DOCTOR</p>
-            </div>
-          </div>
+      <div class="max-w-3xl">
+        <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Doctor</span>
+        <h2 class="text-2xl md:text-3xl font-black text-white leading-snug">
+          営業の言葉で話せて、<br />自分の仕組みを毎日直している主治医
+        </h2>
+        <p class="mt-4 text-slate-300 font-bold">代表 {SITE_DATA.president}</p>
+        <div class="mt-6 space-y-4 text-slate-400 leading-loose">
+          <p>
+            本業では法人営業として、日々中小企業の現場を回っています。だから「システムの都合」ではなく「業務の流れ」の言葉でお話しできます。
+          </p>
+          <p>
+            一方で、AIが毎朝ブログ記事を書いて公開する仕組みなど、十数本のAIの自動処理を自分で作り、毎日見張って、止まれば原因を調べて直しています。
+          </p>
+          <p>
+            お客様に使うのは、自分が毎日使っている型だけです。だから「できること」と「できないこと」を、実体験に基づいてはっきりお伝えできます。
+          </p>
         </div>
-        <div class="w-full md:w-2/3">
-          <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Doctor</span>
-          <h2 class="text-2xl md:text-3xl font-black text-white leading-snug">
-            営業の言葉で話せて、<br />自分の仕組みを毎日直している主治医
-          </h2>
-          <div class="mt-6 space-y-4 text-slate-400 leading-loose">
-            <p>
-              本業では法人営業として、日々中小企業の現場を回っています。だから「システムの都合」ではなく「業務の流れ」の言葉でお話しできます。
-            </p>
-            <p>
-              一方で、AIが毎朝ブログ記事を書いて公開する仕組みなど、十数本のAIの自動処理を自分で作り、毎日見張って、止まれば原因を調べて直しています。
-            </p>
-            <p>
-              お客様に使うのは、自分が毎日使っている型だけです。だから「できること」と「できないこと」を、実体験に基づいてはっきりお伝えできます。
-            </p>
-          </div>
-          <a href="/company" class="inline-block mt-6 text-cyan-300 font-bold hover:text-cyan-200 transition-colors">会社紹介を見る →</a>
-        </div>
+        <a href="/company" class="inline-block mt-6 text-cyan-300 font-bold hover:text-cyan-200 transition-colors">会社紹介を見る →</a>
       </div>
     </div>
   </section>
