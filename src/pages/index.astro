@@ -109,7 +109,7 @@ const techTags = [
 
 
 <Layout
-  title="中小企業のAI導入・システム開発 — 未来を創るITパートナー"
+  title="中小企業のAIの主治医 — 社内のAIと自動化の見守り・システム開発"
   description="東京・浅草のweassistは、中小企業のAI導入支援・業務システム開発・ホームページ制作を手がけます。営業出身の代表が現場の言葉で伴走し、社内のAIと自動化を見守る月1.5万円からの「AIの主治医」や無料相談にも対応。自社で作り、自社で使い続けている仕組みだけをご提案します。"
 >
 
@@ -135,31 +135,26 @@ const techTags = [
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
           </span>
-          Next Generation Tech
+          中小企業のAIの主治医
         </div>
 
-        <h1 class="text-4xl md:text-6xl font-bold leading-tight tracking-tight md:drop-shadow-lg">
-          技術でビジネスを<br />
-          {/* 打つ文字数で行幅が変わるとページ全体が動くため、最長の語で枠を確保して実文字を重ねる */}
-          <span class="type-slot">
-            <span class="type-layer">
-              <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300 typewriter">加速させる</span>
-              <span class="animate-blink" aria-hidden="true">|</span></span>
-          </span>
+        <h1 class="text-3xl sm:text-4xl md:text-3xl lg:text-5xl font-bold leading-tight tracking-tight md:drop-shadow-lg">
+          社内のAIと自動化に、<br />
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">かかりつけ医を。</span>
         </h1>
 
         <p class="text-slate-100 md:text-slate-300 text-lg leading-relaxed max-w-lg animate-fade-in-up delay-100 mx-auto md:mx-0 md:drop-shadow-md">
-          最新のAIソリューションとクラウド技術で、御社のデジタルトランスフォーメーションを強力に支援します。確かな技術力で、未来への架け橋に。
+          社員が作ったAIツールや Excel のマクロを一覧にして毎日見張り、止まったらその日のうちに気づいてご連絡します。見守りは月1.5万円（税別）から。ホームページ制作やシステム開発も承ります。
         </p>
         
         <div class="pt-4 animate-fade-in-up delay-200">
           <div class="flex flex-wrap gap-4 justify-center md:justify-start animate-float">
 
-            <a href="/contact" class="px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white rounded-lg font-bold transition-all shadow-lg shadow-blue-900/50 hover:shadow-blue-900/80 hover:-translate-y-1">
-              無料で相談する
+            <a href="/advisor#contact" class="px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white rounded-lg font-bold transition-all shadow-lg shadow-blue-900/50 hover:shadow-blue-900/80 md:hover:-translate-y-1">
+              無料棚卸し（1時間）を申し込む
             </a>
-            <a href="/works" class="px-8 py-4 bg-white/5 border border-white/20 hover:bg-white/10 hover:border-white/40 text-white rounded-lg font-bold transition-all md:backdrop-blur-sm hover:-translate-y-1">
-              実績を見る
+            <a href="/advisor" class="px-8 py-4 bg-white/5 border border-white/20 hover:bg-white/10 hover:border-white/40 text-white rounded-lg font-bold transition-all md:backdrop-blur-sm hover:-translate-y-1">
+              AIの主治医とは
             </a>
 
           </div>
@@ -168,20 +163,13 @@ const techTags = [
 
       <div class="relative animate-float hidden md:block">
 
-        {/* ローカルAIの対話デモ（タイプ演出はスクリプトで実装） */}
+        {/* 見守りのイメージ（タイプ演出はスクリプトで実装） */}
         <div class="relative z-10 rounded-2xl bg-slate-950 border border-slate-700 shadow-2xl shadow-blue-900/40 ring-1 ring-cyan-500/20 overflow-hidden font-mono text-sm">
           <div class="flex items-center gap-2 px-4 py-3 bg-slate-800/80 border-b border-slate-700">
             <span class="w-3 h-3 rounded-full bg-red-400/80"></span>
             <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
             <span class="w-3 h-3 rounded-full bg-emerald-400/80"></span>
-            <span class="ml-3 text-slate-400 text-xs">local-ai — このPCの中だけで動作中</span>
-            <span class="ml-auto inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-400 tracking-wider">
-              <span class="relative flex h-2 w-2">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              LOCAL
-            </span>
+            <span class="ml-3 text-slate-400 text-xs">AIの主治医 — 見守りのイメージ</span>
           </div>
           <div id="ai-console" class="p-6 h-72 space-y-3 text-slate-300 leading-relaxed overflow-hidden" aria-hidden="true"></div>
         </div>
@@ -215,14 +203,74 @@ const techTags = [
     </div>
   </section>
 
-  {/* 01 SERVICE — フルワイドの交互レイアウト（参考: 紙面のような番号見出し + 透かしタイポグラフィ） */}
+  {/* 01 AI DOCTOR — 月額のストック商品「AIの主治医」（/advisor）。トップの主役。最初の画面のすぐ下に置く。内容は /advisor の記載（料金・解約条件・約束）と揃えること */}
   <section class="relative bg-slate-950 py-24 md:py-32 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <span class="watermark top-8 -left-6" aria-hidden="true">DOCTOR</span>
+
+    <div class="container mx-auto px-6 relative z-10">
+      <div class="reveal mb-14 md:mb-20">
+        <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">01</span>
+        <h2 class="text-4xl md:text-6xl font-black tracking-tight text-white">AI Doctor</h2>
+        <p class="mt-3 text-slate-400 font-bold">AIの主治医 — 社内のAIと自動化を、一覧にして毎日見守ります</p>
+      </div>
+
+      {/* 縁のグラデーションは1pxの外枠で表現（filterを使わないのでiOSでも安全） */}
+      <div class="reveal rounded-3xl bg-gradient-to-br from-blue-600 via-cyan-500 to-blue-600 p-px shadow-2xl shadow-blue-950/40">
+        <div class="rounded-3xl bg-slate-900 p-8 md:p-12">
+          <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+
+            <div>
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-300 text-sm font-mono">
+                中小企業のAIの主治医
+              </span>
+
+              <p class="mt-6 text-2xl md:text-3xl font-bold text-white leading-snug">
+                作った人がいなくても、<br />
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">直せる状態</span>に。
+              </p>
+
+              <p class="mt-5 text-slate-400 leading-relaxed">
+                社員が作ったAIツールや自動化を一覧にし、止まったらその日のうちに気づき、止まったときの手作業の戻し方まで残します。
+                自社でも、毎朝AIだけで記事を書いて公開する仕組みなど十数本の自動処理を、毎日見張って直しています。
+              </p>
+
+              <a
+                href="/advisor"
+                class="mt-8 inline-block px-8 py-4 bg-white text-slate-900 font-bold rounded-full shadow-lg transition-all md:hover:bg-blue-50 md:hover:-translate-y-1"
+              >
+                AIの主治医を見る →
+              </a>
+            </div>
+
+            <ul class="space-y-6">
+              {advisorPoints.map((p) => (
+                <li class="flex items-start gap-5">
+                  <div class="w-14 h-14 shrink-0 rounded-2xl bg-slate-950 bg-[radial-gradient(circle_at_30%_25%,rgba(37,99,235,0.4),transparent_70%)] ring-1 ring-cyan-400/25 flex items-center justify-center">
+                    <MiniIcon name={p.icon} class="w-8 h-8" />
+                  </div>
+                  <div>
+                    <h3 class="text-lg font-bold text-white">{p.title}</h3>
+                    <p class="mt-1.5 text-slate-400 text-sm leading-relaxed">{p.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* 02 SERVICE — フルワイドの交互レイアウト（参考: 紙面のような番号見出し + 透かしタイポグラフィ） */}
+  <section class="relative bg-slate-950 py-24 md:py-32 overflow-hidden border-t border-slate-800/60">
     <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
     <span class="watermark top-8 -right-6" aria-hidden="true">SERVICE</span>
 
     <div class="container mx-auto px-6 relative z-10">
       <div class="reveal mb-16 md:mb-24">
-        <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">01</span>
+        <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">02</span>
         <h2 class="text-4xl md:text-6xl font-black tracking-tight text-white">Service</h2>
         <p class="mt-3 text-slate-400 font-bold">提供サービス — 課題に合わせてワンストップで提供します</p>
       </div>
@@ -253,67 +301,6 @@ const techTags = [
             </div>
           </a>
         ))}
-      </div>
-    </div>
-  </section>
-
-  {/* 02 AI DOCTOR — 月額のストック商品「AIの主治医」（/advisor）。ナビに置かないため、
-      トップの本文に入口を置く。内容は /advisor の記載（料金・解約条件・約束）と揃えること */}
-  <section class="relative bg-slate-950 py-24 md:py-32 overflow-hidden border-t border-slate-800/60">
-    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
-    <span class="watermark top-8 -left-6" aria-hidden="true">DOCTOR</span>
-
-    <div class="container mx-auto px-6 relative z-10">
-      <div class="reveal mb-14 md:mb-20">
-        <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">02</span>
-        <h2 class="text-4xl md:text-6xl font-black tracking-tight text-white">AI Doctor</h2>
-        <p class="mt-3 text-slate-400 font-bold">AIの主治医 — 社内のAIと自動化を、一覧にして毎日見守ります</p>
-      </div>
-
-      {/* 縁のグラデーションは1pxの外枠で表現（filterを使わないのでiOSでも安全） */}
-      <div class="reveal rounded-3xl bg-gradient-to-br from-blue-600 via-cyan-500 to-blue-600 p-px shadow-2xl shadow-blue-950/40">
-        <div class="rounded-3xl bg-slate-900 p-8 md:p-12">
-          <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
-
-            <div>
-              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-300 text-sm font-mono">
-                中小企業のAIの主治医
-              </span>
-
-              <p class="mt-6 text-2xl md:text-3xl font-bold text-white leading-snug">
-                社内のAIと自動化に、<br />
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">かかりつけ医</span>を。
-              </p>
-
-              <p class="mt-5 text-slate-400 leading-relaxed">
-                社員が作ったAIツールや自動化を一覧にし、止まったらその日のうちに気づき、作った人がいなくても直せる状態にします。
-                自社でも、毎朝AIだけで記事を書いて公開する仕組みなど十数本の自動処理を、毎日見張って直しています。
-              </p>
-
-              <a
-                href="/advisor"
-                class="mt-8 inline-block px-8 py-4 bg-white text-slate-900 font-bold rounded-full shadow-lg transition-all md:hover:bg-blue-50 md:hover:-translate-y-1"
-              >
-                AIの主治医を見る →
-              </a>
-            </div>
-
-            <ul class="space-y-6">
-              {advisorPoints.map((p) => (
-                <li class="flex items-start gap-5">
-                  <div class="w-14 h-14 shrink-0 rounded-2xl bg-slate-950 bg-[radial-gradient(circle_at_30%_25%,rgba(37,99,235,0.4),transparent_70%)] ring-1 ring-cyan-400/25 flex items-center justify-center">
-                    <MiniIcon name={p.icon} class="w-8 h-8" />
-                  </div>
-                  <div>
-                    <h3 class="text-lg font-bold text-white">{p.title}</h3>
-                    <p class="mt-1.5 text-slate-400 text-sm leading-relaxed">{p.desc}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-
-          </div>
-        </div>
       </div>
     </div>
   </section>
@@ -542,24 +529,6 @@ const techTags = [
     animation: float 6s ease-in-out infinite;
   }
 
-  /* 3. カーソルの点滅 */
-  @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
-  }
-  .animate-blink {
-    animation: blink 1s step-end infinite;
-  }
-
-  /* 3.5 タイプライターの枠
-     文字数が変わっても行の高さ・幅が動かないよう、最長の語を透明で置いて枠を確保し、
-     実際に打っている文字はその上に絶対配置で重ねる（レイアウトのズレ＝CLS対策） */
-  .type-slot { position: relative; display: inline-block; vertical-align: top; }
-  /* 枠の幅は疑似要素で確保する。DOMの文字を複製すると見出しの本文が二重になるため。
-     中身は上のtextsで最も長い語＋カーソル分に合わせること */
-  .type-slot::before { content: "加速させる |"; visibility: hidden; }
-  .type-layer { position: absolute; top: 0; left: 0; white-space: nowrap; }
-
   /* 4. ふわっと現れる */
   @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(20px); }
@@ -627,91 +596,17 @@ const techTags = [
 </style>
 
 <script>
-  // タイマーのIDを管理する変数（二重起動防止用）
-  let typeTimeoutId: number | undefined;
-
-  // astro:page-load は、最初の表示＋ページ移動して戻ってきた時にも実行されます
-  document.addEventListener('astro:page-load', () => {
-    
-    // 1. タイプライターを表示する場所を探す
-    const textElement = document.querySelector('.typewriter') as HTMLElement | null;
-    
-    // もしこのページにタイプライター要素がなければ何もしない（他のページでのエラー防止）
-    if (!textElement) return;
-
-    // 2. 変数の初期化
-    const texts = ["加速させる", "変革する", "創造する"];
-    let textIndex = 0;
-    // HTML側に最初の語を書いてあるので、その状態の続き（打ち終わり）から始める
-    let charIndex = texts[0].length;
-    let isDeleting = true;
-
-    // 3. 前のループが残っていたら止める（重要！）
-    if (typeTimeoutId) clearTimeout(typeTimeoutId);
-
-    // 3.5 画面外に出たらDOM書き換えを止める（スクロール中のレイアウト計算を防ぐ）
-    let heroTextVisible = true;
-    const visObserver = new IntersectionObserver(([entry]) => {
-      heroTextVisible = entry.isIntersecting;
-    });
-    visObserver.observe(textElement);
-
-    // 4. タイプライター関数
-    function type() {
-      // 実行する瞬間に、まだその要素が画面にあるかチェック
-      // (別のページに移動していたら停止させる)
-      if (!textElement || !document.body.contains(textElement)) return;
-
-      // 画面外の間は書き換えせず、静かに待機する
-      if (!heroTextVisible) {
-        typeTimeoutId = setTimeout(type, 500) as unknown as number;
-        return;
-      }
-
-      const currentText = texts[textIndex];
-      
-      if (isDeleting) {
-        textElement.textContent = currentText.substring(0, charIndex - 1);
-        charIndex--;
-      } else {
-        textElement.textContent = currentText.substring(0, charIndex + 1);
-        charIndex++;
-      }
-
-      let typeSpeed = isDeleting ? 100 : 200;
-
-      if (!isDeleting && charIndex === currentText.length) {
-        // 打ち終わったら少し待機
-        typeSpeed = 2000;
-        isDeleting = true;
-      } else if (isDeleting && charIndex === 0) {
-        // 消し終わったら次の言葉へ
-        isDeleting = false;
-        textIndex = (textIndex + 1) % texts.length;
-        typeSpeed = 500;
-      }
-
-      // 次の動作を予約し、その予約IDを保存しておく
-      typeTimeoutId = setTimeout(type, typeSpeed) as unknown as number;
-    }
-
-    // 5. スタート！（最初の語は表示済みなので、2秒読ませてから消し始める）
-    typeTimeoutId = setTimeout(type, 2000) as unknown as number;
-  });
-</script>
-
-<script>
   // ============================================
-  // ローカルAIコンソールのタイプ演出
+  // 見守りのイメージ画面のタイプ演出
   // ============================================
   let consoleTimeoutId: number | undefined;
 
   const CONSOLE_LINES = [
-    { type: 'cmd', text: '今日の会議メモ、要点だけまとめて日報にして' },
-    { type: 'ai', text: '完了しました。要点を3行に整理し、日報に追記しています。' },
-    { type: 'cmd', text: 'このやり取り、クラウドに送信してる？' },
-    { type: 'ai', text: 'いいえ。音声認識も文章生成も、すべてこのPCの中で完結しています。' },
-    { type: 'sys', text: '── weassist のローカルAIは、データを外に出しません ──' },
+    { type: 'cmd', text: '毎朝の売上集計メール、今日は動いた？' },
+    { type: 'ai', text: '「終わった」の知らせが届いていません。止まっています。原因を調べて、ご連絡します。' },
+    { type: 'cmd', text: 'パスワードを渡していないのに、なぜ分かるの？' },
+    { type: 'ai', text: '決まった時間に知らせが来なければ、止まったと分かる仕組みです。' },
+    { type: 'sys', text: '── 御社のシステムには入りません ──' },
   ];
 
   document.addEventListener('astro:page-load', () => {
