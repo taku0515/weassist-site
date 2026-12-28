@@ -5,17 +5,30 @@ import FormSpamGuard from '../components/Common/FormSpamGuard.astro';
 import FormPrivacyNote from '../components/Common/FormPrivacyNote.astro';
 import { SITE_DATA } from '../data/site';
 
-// 競合クイック調査の申込みページ。
+// 競合クイック調査と、提案資料用リサーチの申込みページ。
+// どちらの申込みかは service、調べる会社は target、申込む会社は company で受け取る。
 // 送信は /contact と同じ /api/contact。form_source="research" の通知メールをもとに受け付ける。
 // 納期・料金・無料の条件を変えるときは、このページの表記をすべて揃えること。
 
-const deliverables = [
-  { title: '結論', desc: '分かったことを、最初に短くまとめます。' },
-  { title: '価格の比較', desc: '5社の入口のプランと上位のプラン、税の表記、契約期間を1つの表に並べます。' },
-  { title: '特徴の比較', desc: '含まれるもの、含まれないもの、対象のお客様をそろえて比べます。' },
-  { title: '打ち出し方の比較', desc: '各社が、どんな言葉で何を伝えているかを並べます。' },
-  { title: '読み取れること', desc: '比較から考えられることを、推測と分かる形で書きます。' },
-  { title: '分からなかったこと', desc: '公開情報で確かめられなかった点も、隠さず載せます。' },
+const services = [
+  {
+    name: '競合クイック調査',
+    lead: '自社の値段や見せ方を見直したいときに。近い会社を5社調べ、比較表にまとめます。',
+    items: [
+      { title: '結論', desc: '分かったことを、最初に短くまとめます。' },
+      { title: '価格と特徴の比較', desc: '料金、税の表記、契約期間、含まれるものを1つずつ並べます。' },
+      { title: '打ち出し方の比較', desc: '各社が、どんな言葉で何を伝えているかを並べます。' },
+    ],
+  },
+  {
+    name: '提案資料用リサーチ',
+    lead: '営業や商談の前の下調べに。営業先を1社調べ、話の手がかりをまとめます。',
+    items: [
+      { title: 'どんな会社か', desc: '事業の内容と、最近力を入れている分野を公開情報から整理します。' },
+      { title: '課題の仮説', desc: '困っていそうなことを、根拠と一緒に推測と分かる形で書きます。' },
+      { title: '提案の切り口3案', desc: '貴社の商品やサービスを、どう話し始めるかを3つ提案します。' },
+    ],
+  },
 ];
 
 const steps = [
@@ -32,8 +45,8 @@ const notDoing = [
 
 const faqs = [
   { q: '比べる5社は、こちらで選べますか？', a: 'はい。ご希望の会社があれば、フォームにお書きください。なければ、価格を公開している近い会社をこちらで選び、選んだ理由も資料に書きます。' },
-  { q: 'どんな会社でも調べられますか？', a: '公式サイトなどに公開情報がある会社が対象です。情報が少なく比較が難しいときは、作り始める前にメールでご相談します。' },
-  { q: '無料で使えるのは1回だけですか？', a: 'はい。1社につき1回です。Gmailなどのメールアドレスでお申し込みの場合は、会社名も合わせて確認します。' },
+  { q: 'どんな会社でも調べられますか？', a: '公式サイトなどに公開情報がある会社が対象です。個人についての調査はお受けしません。情報が少なく資料にするのが難しいときは、作り始める前にメールでご相談します。' },
+  { q: '無料で使えるのは1回だけですか？', a: 'はい。2つの資料を合わせて、1社につき1回です。Gmailなどのメールアドレスでお申し込みの場合は、会社名も合わせて確認します。' },
   { q: '資料に間違いがあったら？', a: '事実の誤りは無料で直します。資料をお送りしたメールにご返信ください。' },
 ];
 
@@ -42,24 +55,24 @@ const ctaClass = 'inline-block bg-gradient-to-r from-blue-600 to-cyan-500 hover:
 ---
 
 <Layout
-  title="競合クイック調査（初回無料）"
-  description="競合5社の価格・特徴・打ち出し方を比較表にまとめ、3営業日以内にPDFでお届けします。すべての数字に出典と日付つき。初回は無料です。"
+  title="競合調査・営業先リサーチ（初回無料）"
+  description="競合5社の比較、または営業先1社の下調べを資料にまとめ、3営業日以内にPDFでお届けします。数字には出典と日付つき。初回は無料です。"
 >
 
-  <Breadcrumbs items={[{ label: '競合クイック調査' }]} />
+  <Breadcrumbs items={[{ label: 'リサーチ' }]} />
 
   {/* 1. ヒーロー */}
   <section class="relative py-20 md:py-28 bg-slate-950 overflow-hidden">
     <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
     <span class="watermark top-4 -right-6" aria-hidden="true">RESEARCH</span>
     <div class="container mx-auto px-6 max-w-5xl relative z-10">
-      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-3">Competitor Research</span>
-      <h1 class="text-4xl md:text-6xl font-black text-white leading-tight">
-        競合5社の価格と特徴を、<br class="hidden md:block" />1つの表に。
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-3">Research</span>
+      <h1 class="text-3xl sm:text-4xl md:text-6xl font-black text-white leading-tight">
+        競合も、営業先も。<br />調べて資料にします。
       </h1>
       <p class="mt-6 max-w-3xl text-lg text-slate-300 leading-relaxed">
-        自社の値段や見せ方を見直したいときに、近い会社を5社調べて比較表にまとめます。
-        すべての数字に、出典と日付を付けます。
+        競合5社の料金と特徴の比較か、営業先1社の下調べを、公開情報から資料にまとめます。
+        数字には、出典と日付を付けます。
       </p>
       <dl class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl">
         <div class="rounded-xl border border-slate-700/60 bg-slate-900/70 p-5">
@@ -85,14 +98,25 @@ const ctaClass = 'inline-block bg-gradient-to-r from-blue-600 to-cyan-500 hover:
     <div class="container mx-auto px-6 max-w-5xl relative z-10">
       <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Report</span>
       <h2 class="text-3xl md:text-4xl font-black text-white">お届けする資料</h2>
-      <ul class="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {deliverables.map((d) => (
-          <li class="rounded-xl border border-slate-700/60 bg-slate-950/60 p-6">
-            <h3 class="text-lg font-bold text-white">{d.title}</h3>
-            <p class="mt-2 text-sm text-slate-300 leading-relaxed">{d.desc}</p>
-          </li>
+      <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+        {services.map((v) => (
+          <div class="rounded-2xl border border-slate-700/60 bg-slate-950/60 p-6 sm:p-8">
+            <h3 class="text-2xl font-black text-white">{v.name}</h3>
+            <p class="mt-3 text-slate-300 leading-relaxed">{v.lead}</p>
+            <dl class="mt-6 space-y-5">
+              {v.items.map((d) => (
+                <div>
+                  <dt class="font-bold text-white">{d.title}</dt>
+                  <dd class="mt-1 text-sm text-slate-300 leading-relaxed">{d.desc}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         ))}
-      </ul>
+      </div>
+      <p class="mt-6 text-slate-300 leading-relaxed">
+        どちらの資料も、数字に出典と日付を付けます。公開情報で確かめられなかった点も、隠さず載せます。
+      </p>
     </div>
   </section>
 
@@ -127,14 +151,14 @@ const ctaClass = 'inline-block bg-gradient-to-r from-blue-600 to-cyan-500 hover:
         <div class="rounded-2xl border border-cyan-500/50 bg-slate-950/80 p-8 shadow-2xl shadow-cyan-950/40">
           <h3 class="text-lg font-bold text-white">初回</h3>
           <p class="mt-2 text-4xl font-black text-white">0円</p>
-          <p class="mt-4 text-sm text-slate-300 leading-relaxed">1社につき1回です。お支払いの情報はお聞きしません。</p>
+          <p class="mt-4 text-sm text-slate-300 leading-relaxed">どちらか1つを、1社につき1回です。お支払いの情報はお聞きしません。</p>
         </div>
         <div class="rounded-2xl border border-slate-700/60 bg-slate-950/60 p-8">
           <h3 class="text-lg font-bold text-white">2回目から</h3>
           <p class="mt-2 text-3xl sm:text-4xl font-black text-white">月 4,500円<span class="ml-1 whitespace-nowrap text-base font-bold text-slate-300">（税別）</span></p>
           <p class="mt-1 text-sm text-slate-400">税込 4,950円</p>
           <p class="mt-4 text-sm text-slate-300 leading-relaxed">
-            月30件まで。営業先を1社ずつ調べる「提案資料用リサーチ」も合わせて使えます。
+            競合クイック調査と提案資料用リサーチを合わせて、月30件まで使えます。
             1か月ごとの更新で、前月末までのご連絡で解約できます。ご希望の方にだけ、メールでご案内します。
           </p>
         </div>
@@ -180,7 +204,50 @@ const ctaClass = 'inline-block bg-gradient-to-r from-blue-600 to-cyan-500 hover:
       {/* data-thanks は送信後の移動先（FormSpamGuard が読む） */}
       <form action="/api/contact" method="POST" data-thanks="/thanks-research" class="space-y-6 bg-slate-950/70 p-6 sm:p-8 rounded-xl border border-slate-700/60 shadow-2xl shadow-blue-950/30">
         <input type="hidden" name="form_source" value="research" />
-        <input type="hidden" name="_subject" value="【競合クイック調査】お申し込み" />
+        <input type="hidden" name="_subject" value="【リサーチ】お申し込み" />
+
+        <fieldset>
+          <legend class="block text-sm font-bold text-slate-300 mb-2">お申し込みの内容</legend>
+          <div class="space-y-3">
+            {[
+              { value: '競合クイック調査', title: '競合を比べたい', desc: '近い会社5社の料金や特徴を比較表にします（競合クイック調査）' },
+              { value: '提案資料用リサーチ', title: '営業先の会社を調べたい', desc: '営業先1社の情報と、提案の切り口をまとめます（提案資料用リサーチ）' },
+            ].map((o) => (
+              <label class="flex cursor-pointer gap-3 rounded-lg border border-slate-600 bg-slate-800/70 p-4 has-[:checked]:border-cyan-400 has-[:checked]:bg-cyan-950/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-cyan-300">
+                <input type="radio" name="service" value={o.value} required class="mt-1 h-4 w-4 shrink-0 accent-cyan-400" />
+                <span>
+                  <span class="block font-bold text-white">{o.title}</span>
+                  <span class="mt-1 block text-sm text-slate-300 leading-relaxed">{o.desc}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div>
+          <label for="target" class="block text-sm font-bold text-slate-300 mb-2">調べたい会社・サービス</label>
+          <input type="text" name="target" id="target" required maxlength="300" aria-describedby="target-note" class={inputClass} />
+          <div id="target-note" class="mt-2 space-y-1 text-slate-400 text-xs leading-relaxed">
+            <p class="hint-compare">競合を比べる場合: 基準にする自社のサービス名。比べてほしい会社があれば、その名前も。</p>
+            <p class="hint-prospect">営業先を調べる場合: 営業先の会社名を1社。同じ名前の会社と間違えないよう、サイトのURLか所在地も。</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="message" class="block text-sm font-bold text-slate-300 mb-2">知りたいこと</label>
+          <textarea name="message" id="message" rows="5" required maxlength="1000" aria-describedby="message-note" class={inputClass}></textarea>
+          <div id="message-note" class="mt-2 space-y-1 text-slate-400 text-xs leading-relaxed">
+            <p class="hint-compare">競合を比べる場合の例: 月額の料金と、どこまで含まれるかを他社と比べたい。</p>
+            <p class="hint-prospect">営業先を調べる場合の例: どの分野に力を入れているかを知りたい。提案したいのは、会計事務所向けの記帳代行。</p>
+            <p>パスワードや、お客様の個人情報は書かないでください。</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="company" class="block text-sm font-bold text-slate-300 mb-2">お申し込みになる会社名・屋号</label>
+          <input type="text" name="company" id="company" required maxlength="100" autocomplete="organization" aria-describedby="company-note" class={inputClass} />
+          <p id="company-note" class="mt-2 text-slate-400 text-xs leading-relaxed">調べたい会社ではなく、ご自身の会社名をお書きください。</p>
+        </div>
 
         <div>
           <label for="email" class="block text-sm font-bold text-slate-300 mb-2">メールアドレス</label>
@@ -189,19 +256,8 @@ const ctaClass = 'inline-block bg-gradient-to-r from-blue-600 to-cyan-500 hover:
         </div>
 
         <div>
-          <label for="company" class="block text-sm font-bold text-slate-300 mb-2">会社名・屋号</label>
-          <input type="text" name="company" id="company" required maxlength="100" autocomplete="organization" class={inputClass} />
-        </div>
-
-        <div>
           <label for="site_url" class="block text-sm font-bold text-slate-300 mb-2">自社サイトのURL <span class="text-slate-400 font-normal">（任意）</span></label>
           <input type="url" name="site_url" id="site_url" maxlength="300" autocomplete="url" placeholder="https://" class={inputClass} />
-        </div>
-
-        <div>
-          <label for="message" class="block text-sm font-bold text-slate-300 mb-2">比べたいサービスと、知りたいこと</label>
-          <textarea name="message" id="message" rows="5" required maxlength="1000" class={inputClass} placeholder="例: 会計事務所向けの記帳代行です。月額の料金と、どこまで含まれるかを他社と比べたいです。比べてほしい会社: ○○社"></textarea>
-          <p class="mt-2 text-slate-400 text-xs leading-relaxed">パスワードや、お客様の個人情報は書かないでください。</p>
         </div>
 
         <FormSpamGuard />
@@ -222,3 +278,11 @@ const ctaClass = 'inline-block bg-gradient-to-r from-blue-600 to-cyan-500 hover:
   </section>
 
 </Layout>
+
+<style>
+  /* 選んだ内容に合う説明だけを残す。未選択のときは両方を出す（JS不要） */
+  form:has(input[value='競合クイック調査']:checked) .hint-prospect,
+  form:has(input[value='提案資料用リサーチ']:checked) .hint-compare {
+    display: none;
+  }
+</style>

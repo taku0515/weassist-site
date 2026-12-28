@@ -30,7 +30,7 @@ const TEST_SECRET_ALWAYS_PASS = '1x0000000000000000000000000000000AA';
 // Formspreeへ転送してよいフィールド。
 // 許可リスト方式にしないと、_replyto や _cc などFormspreeの制御フィールドを
 // 外部から差し込まれ、通知メールの返信先や宛先を操作されうる（診断 [L-4]）。
-const ALLOWED_FIELDS = new Set(['company', 'name', 'email', 'message', 'site_url', 'form_source', '_subject']);
+const ALLOWED_FIELDS = new Set(['company', 'name', 'email', 'message', 'site_url', 'service', 'target', 'form_source', '_subject']);
 
 // 送信後の着地ページ（JS無効時）。JS有効時は form の data-thanks が使われる
 const THANKS_PAGES = { research: '/thanks-research' };
