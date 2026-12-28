@@ -109,7 +109,8 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '1x0000000000000000
           });
           if (!fs.ok) return fail();
         }
-        location.href = '/thanks';
+        // フォームごとに着地ページを変えられる（data-thanks。未指定なら /thanks）
+        location.href = form.dataset.thanks || '/thanks';
       } catch (err) {
         fail();
       }
