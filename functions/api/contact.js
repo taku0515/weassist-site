@@ -30,7 +30,14 @@ const TEST_SECRET_ALWAYS_PASS = '1x0000000000000000000000000000000AA';
 // Formspreeへ転送してよいフィールド。
 // 許可リスト方式にしないと、_replyto や _cc などFormspreeの制御フィールドを
 // 外部から差し込まれ、通知メールの返信先や宛先を操作されうる（診断 [L-4]）。
-const ALLOWED_FIELDS = new Set(['company', 'name', 'email', 'message', 'form_source', '_subject']);
+const ALLOWED_FIELDS = new Set(['company', 'name', 'email', 'message', 'site_url', 'form_source', '_subject']);
+
+// 送信後の着地ページ（JS無効時）。JS有効時は form の data-thanks が使われる
+const THANKS_PAGES = { research: '/thanks-research' };
+function thanksPath(formData) {
+  const source = formData.get('form_source');
+  return Object.hasOwn(THANKS_PAGES, source) ? THANKS_PAGES[source] : '/thanks';
+}
 
 // public/_headers は静的アセットにしか効かず、Functionが自前で組み立てた
 // Response には適用されない（診断 [L-7]）。ここで明示的に付ける
@@ -75,7 +82,7 @@ export async function onRequestPost(context) {
   if (formData.get('_gotcha')) {
     return wantsJson
       ? json({ ok: true }) // endpoint無し = ブラウザ側はそのまま/thanksへ
-      : Response.redirect(new URL('/thanks', origin).toString(), 303);
+      : Response.redirect(new URL(thanksPath(formData), origin).toString(), 303);
   }
 
   // 2) Turnstile検証
@@ -126,5 +133,5 @@ export async function onRequestPost(context) {
     return Response.redirect(backTo.toString(), 303);
   }
 
-  return Response.redirect(new URL('/thanks', origin).toString(), 303);
+  return Response.redirect(new URL(thanksPath(formData), origin).toString(), 303);
 }

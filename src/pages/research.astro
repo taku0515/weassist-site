@@ -1,0 +1,224 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/Common/Breadcrumbs.astro';
+import FormSpamGuard from '../components/Common/FormSpamGuard.astro';
+import FormPrivacyNote from '../components/Common/FormPrivacyNote.astro';
+import { SITE_DATA } from '../data/site';
+
+// 競合クイック調査の申込みページ。
+// 送信は /contact と同じ /api/contact。form_source="research" の通知メールをもとに受け付ける。
+// 納期・料金・無料の条件を変えるときは、このページの表記をすべて揃えること。
+
+const deliverables = [
+  { title: '結論', desc: '分かったことを、最初に短くまとめます。' },
+  { title: '価格の比較', desc: '5社の入口のプランと上位のプラン、税の表記、契約期間を1つの表に並べます。' },
+  { title: '特徴の比較', desc: '含まれるもの、含まれないもの、対象のお客様をそろえて比べます。' },
+  { title: '打ち出し方の比較', desc: '各社が、どんな言葉で何を伝えているかを並べます。' },
+  { title: '読み取れること', desc: '比較から考えられることを、推測と分かる形で書きます。' },
+  { title: '分からなかったこと', desc: '公開情報で確かめられなかった点も、隠さず載せます。' },
+];
+
+const steps = [
+  { title: 'お申し込み', desc: 'このページのフォームに入力します。1分ほどで終わります。' },
+  { title: '調査と検品', desc: 'AIが公開情報を集めて資料を作り、出典を開き直して検品します。' },
+  { title: 'メールでお届け', desc: 'ご入力のメールアドレスに、PDFの資料をお送りします。' },
+];
+
+const notDoing = [
+  '電話での営業や、ご希望のないご案内メールはしません',
+  '無料の1回から、自動で有料に切り替わることはありません',
+  '会員限定のページや、非公開の情報は調べません',
+];
+
+const faqs = [
+  { q: '比べる5社は、こちらで選べますか？', a: 'はい。ご希望の会社があれば、フォームにお書きください。なければ、価格を公開している近い会社をこちらで選び、選んだ理由も資料に書きます。' },
+  { q: 'どんな会社でも調べられますか？', a: '公式サイトなどに公開情報がある会社が対象です。情報が少なく比較が難しいときは、作り始める前にメールでご相談します。' },
+  { q: '無料で使えるのは1回だけですか？', a: 'はい。1社につき1回です。Gmailなどのメールアドレスでお申し込みの場合は、会社名も合わせて確認します。' },
+  { q: '資料に間違いがあったら？', a: '事実の誤りは無料で直します。資料をお送りしたメールにご返信ください。' },
+];
+
+const inputClass = 'w-full px-4 py-3 rounded-lg bg-slate-800/70 text-white border border-slate-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/30 outline-none transition-all';
+const ctaClass = 'inline-block bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold px-8 py-4 rounded-full shadow-lg shadow-blue-900/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300';
+---
+
+<Layout
+  title="競合クイック調査（初回無料）"
+  description="競合5社の価格・特徴・打ち出し方を比較表にまとめ、3営業日以内にPDFでお届けします。すべての数字に出典と日付つき。初回は無料です。"
+>
+
+  <Breadcrumbs items={[{ label: '競合クイック調査' }]} />
+
+  {/* 1. ヒーロー */}
+  <section class="relative py-20 md:py-28 bg-slate-950 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <span class="watermark top-4 -right-6" aria-hidden="true">RESEARCH</span>
+    <div class="container mx-auto px-6 max-w-5xl relative z-10">
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-3">Competitor Research</span>
+      <h1 class="text-4xl md:text-6xl font-black text-white leading-tight">
+        競合5社の価格と特徴を、<br class="hidden md:block" />1つの表に。
+      </h1>
+      <p class="mt-6 max-w-3xl text-lg text-slate-300 leading-relaxed">
+        自社の値段や見せ方を見直したいときに、近い会社を5社調べて比較表にまとめます。
+        すべての数字に、出典と日付を付けます。
+      </p>
+      <dl class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl">
+        <div class="rounded-xl border border-slate-700/60 bg-slate-900/70 p-5">
+          <dt class="text-sm font-bold text-slate-400">料金</dt>
+          <dd class="mt-1 text-2xl font-black text-white">初回無料</dd>
+        </div>
+        <div class="rounded-xl border border-slate-700/60 bg-slate-900/70 p-5">
+          <dt class="text-sm font-bold text-slate-400">お届け</dt>
+          <dd class="mt-1 text-2xl font-black text-white">3営業日以内</dd>
+        </div>
+        <div class="rounded-xl border border-slate-700/60 bg-slate-900/70 p-5">
+          <dt class="text-sm font-bold text-slate-400">形式</dt>
+          <dd class="mt-1 text-2xl font-black text-white">PDFをメールで</dd>
+        </div>
+      </dl>
+      <a href="#apply" class={`mt-10 ${ctaClass}`}>無料で申し込む</a>
+    </div>
+  </section>
+
+  {/* 2. お届けする資料 */}
+  <section class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <div class="container mx-auto px-6 max-w-5xl relative z-10">
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Report</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white">お届けする資料</h2>
+      <ul class="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {deliverables.map((d) => (
+          <li class="rounded-xl border border-slate-700/60 bg-slate-950/60 p-6">
+            <h3 class="text-lg font-bold text-white">{d.title}</h3>
+            <p class="mt-2 text-sm text-slate-300 leading-relaxed">{d.desc}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* 3. 流れ */}
+  <section class="relative py-20 md:py-28 bg-slate-950 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <div class="container mx-auto px-6 max-w-5xl relative z-10">
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Flow</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white">お届けまでの流れ</h2>
+      <ol class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-5">
+        {steps.map((s, i) => (
+          <li class="rounded-xl border border-slate-700/60 bg-slate-900/70 p-6">
+            <span class="font-mono text-cyan-400" aria-hidden="true">{i + 1}</span>
+            <h3 class="mt-1 text-lg font-bold text-white">{s.title}</h3>
+            <p class="mt-2 text-sm text-slate-300 leading-relaxed">{s.desc}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-6 text-sm text-slate-400 leading-relaxed">
+        3営業日は、お申し込みの翌営業日から数えます（土日・祝日を除く）。
+      </p>
+    </div>
+  </section>
+
+  {/* 4. 料金と、しないこと */}
+  <section class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <div class="container mx-auto px-6 max-w-5xl relative z-10">
+      <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Price</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white">料金</h2>
+      <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="rounded-2xl border border-cyan-500/50 bg-slate-950/80 p-8 shadow-2xl shadow-cyan-950/40">
+          <h3 class="text-lg font-bold text-white">初回</h3>
+          <p class="mt-2 text-4xl font-black text-white">0円</p>
+          <p class="mt-4 text-sm text-slate-300 leading-relaxed">1社につき1回です。お支払いの情報はお聞きしません。</p>
+        </div>
+        <div class="rounded-2xl border border-slate-700/60 bg-slate-950/60 p-8">
+          <h3 class="text-lg font-bold text-white">2回目から</h3>
+          <p class="mt-2 text-3xl sm:text-4xl font-black text-white">月 4,500円<span class="ml-1 whitespace-nowrap text-base font-bold text-slate-300">（税別）</span></p>
+          <p class="mt-1 text-sm text-slate-400">税込 4,950円</p>
+          <p class="mt-4 text-sm text-slate-300 leading-relaxed">
+            月30件まで。営業先を1社ずつ調べる「提案資料用リサーチ」も合わせて使えます。
+            1か月ごとの更新で、前月末までのご連絡で解約できます。ご希望の方にだけ、メールでご案内します。
+          </p>
+        </div>
+      </div>
+      <h3 class="mt-14 text-xl font-bold text-white">しないこと</h3>
+      <ul class="mt-4 space-y-2 text-slate-300">
+        {notDoing.map((t) => (
+          <li class="flex gap-3 leading-relaxed"><span class="text-cyan-400 shrink-0" aria-hidden="true">✕</span>{t}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* 5. よくある質問 */}
+  <section class="relative py-20 md:py-28 bg-slate-950 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <div class="container mx-auto px-6 max-w-3xl relative z-10">
+      <h2 class="text-3xl md:text-4xl font-black text-white">よくある質問</h2>
+      <div class="mt-10 space-y-4">
+        {faqs.map((f) => (
+          <details class="group rounded-xl border border-slate-700/60 bg-slate-900/70 p-6">
+            <summary class="flex cursor-pointer items-center justify-between gap-4 font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 rounded">
+              {f.q}
+              <span class="text-cyan-400 shrink-0 text-xl font-light group-open:rotate-45 transition-transform duration-300" aria-hidden="true">＋</span>
+            </summary>
+            <p class="mt-4 text-slate-300 leading-relaxed">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {/* 6. 申込みフォーム */}
+  <section id="apply" class="relative py-20 md:py-28 bg-slate-900 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <div class="container mx-auto px-6 max-w-2xl relative z-10">
+      <div class="text-center mb-10">
+        <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">Apply</span>
+        <h2 class="text-3xl md:text-4xl font-black text-white">無料で申し込む</h2>
+        <p class="mt-4 text-slate-300 leading-relaxed">資料は、ご入力のメールアドレスにお送りします。</p>
+      </div>
+
+      {/* data-thanks は送信後の移動先（FormSpamGuard が読む） */}
+      <form action="/api/contact" method="POST" data-thanks="/thanks-research" class="space-y-6 bg-slate-950/70 p-6 sm:p-8 rounded-xl border border-slate-700/60 shadow-2xl shadow-blue-950/30">
+        <input type="hidden" name="form_source" value="research" />
+        <input type="hidden" name="_subject" value="【競合クイック調査】お申し込み" />
+
+        <div>
+          <label for="email" class="block text-sm font-bold text-slate-300 mb-2">メールアドレス</label>
+          <input type="email" name="email" id="email" required autocomplete="email" aria-describedby="email-note" class={inputClass} />
+          <p id="email-note" class="mt-2 text-slate-400 text-xs leading-relaxed">資料のお届け先です。お間違いのないようにご確認ください。</p>
+        </div>
+
+        <div>
+          <label for="company" class="block text-sm font-bold text-slate-300 mb-2">会社名・屋号</label>
+          <input type="text" name="company" id="company" required maxlength="100" autocomplete="organization" class={inputClass} />
+        </div>
+
+        <div>
+          <label for="site_url" class="block text-sm font-bold text-slate-300 mb-2">自社サイトのURL <span class="text-slate-400 font-normal">（任意）</span></label>
+          <input type="url" name="site_url" id="site_url" maxlength="300" autocomplete="url" placeholder="https://" class={inputClass} />
+        </div>
+
+        <div>
+          <label for="message" class="block text-sm font-bold text-slate-300 mb-2">比べたいサービスと、知りたいこと</label>
+          <textarea name="message" id="message" rows="5" required maxlength="1000" class={inputClass} placeholder="例: 会計事務所向けの記帳代行です。月額の料金と、どこまで含まれるかを他社と比べたいです。比べてほしい会社: ○○社"></textarea>
+          <p class="mt-2 text-slate-400 text-xs leading-relaxed">パスワードや、お客様の個人情報は書かないでください。</p>
+        </div>
+
+        <FormSpamGuard />
+
+        <FormPrivacyNote purpose="調査資料の作成とお届け、お申し込みに関するご連絡のためだけ" />
+
+        <button type="submit" class="w-full px-4 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold py-4 rounded-lg shadow-lg shadow-blue-900/50 transition-colors cursor-pointer disabled:cursor-wait disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
+          無料で申し込む
+        </button>
+      </form>
+
+      <p class="mt-6 text-center text-slate-400 text-sm leading-relaxed">
+        {/* email_off: Cloudflareのメール難読化を無効化（contact.astro と同じ理由） */}
+        うまく送れないときは、メールでご連絡ください:
+        <Fragment set:html={`<!--email_off--><a href="mailto:${SITE_DATA.email}" class="text-cyan-300 hover:text-cyan-200">${SITE_DATA.email}</a><!--/email_off-->`} />
+      </p>
+    </div>
+  </section>
+
+</Layout>
