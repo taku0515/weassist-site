@@ -44,55 +44,84 @@ const reasons = [
   },
 ];
 
-// 提供サービス（イラストは services ページと共通）。
-// 並びは /services と揃えること。先頭のホームページ制作だけ専用ページへ直接送る
+// 主役のサービス3つ（イラストは services ページと共通。並びも /services と揃えること）。
+// 先頭のホームページ制作だけ専用ページへ直接送る。price は各ページの記載と一致させること。
+// DXコンサルティングは「何から始めるか決まっていない方へ」の帯で、相談の入口として案内する
 const topServices = [
   {
     title: 'ホームページ制作',
-    desc: 'レンタルサーバーの契約がいらない静的サイトで制作します。維持費はドメイン代だけ。制作20,000円から、公開後に育てる月額プランも選べます。',
+    price: '20,000円から（税別）',
+    desc: 'レンタルサーバーの契約がいらない静的サイトで制作します。維持費はドメイン代だけ。公開後に育てる月額プランも選べます。',
     image: '/illustrations/service-hp.webp',
     href: '/homepage',
-    color: 'text-cyan-600',
   },
   {
     title: 'システム開発',
-    desc: '業務効率化システムから、BtoC向けのWebアプリケーションまで。最新のフレームワークを用いた拡張性の高い開発を行います。',
+    price: 'ご相談・お見積り無料',
+    desc: 'Excelと紙の管理を置き換える社内システムから、一般のお客様向けのWebサービスまで。業務の流れに合わせて、小さく作って育てます。',
     image: '/illustrations/service-web.webp',
     href: '/services#system',
-    color: 'text-blue-600',
   },
   {
     title: 'AI導入・活用支援',
-    desc: 'ChatGPTなどの生成AIを活用した業務フローの構築や、社内データのAI分析基盤の整備をサポートします。',
+    price: 'ご相談・お見積り無料',
+    desc: '生成AIを使った業務の自動化や、社内データの活用をお手伝いします。機密データを外部に出さない構成も選べます。',
     image: '/illustrations/service-ai.webp',
     href: '/services#ai',
-    color: 'text-purple-600',
-  },
-  {
-    title: 'DXコンサルティング',
-    desc: 'アナログな業務プロセスのデジタル化を企画から定着まで伴走支援。ツールの導入だけでなく、組織の変革をお手伝いします。',
-    image: '/illustrations/service-dx.webp',
-    href: '/services#dx',
-    color: 'text-emerald-600',
   },
 ];
 
-// AIの主治医セクションの要点。記載は /advisor の料金・解約条件・約束と一致させること
-const advisorPoints = [
+// リサーチの資料の見本。架空の会社の例で、画面にも必ずそう書く。
+// 結論の数字は、下の表と食い違わないようにすること
+const researchSample = [
+  { name: 'A社', price: '3,000円', term: '1か月', trial: 'あり' },
+  { name: 'B社', price: '4,800円', term: '1年', trial: 'なし' },
+  { name: 'C社', price: '5,000円', term: '1か月', trial: 'あり' },
+  { name: 'D社', price: '7,500円', term: '1年', trial: 'なし' },
+  { name: 'E社', price: '非公開', term: '記載なし', trial: 'なし' },
+];
+
+// 営業先の下調べの見本。こちらも架空の会社の例。項目は /research の「提案資料用リサーチ」と揃えること
+const prospectSample = [
+  { label: 'どんな会社か', text: '社員30名の金属部品メーカー。最近は小ロットの受注に力を入れている。' },
+  { label: '課題の仮説', text: '見積りの担当者を募集中。見積りの手間が増えていると推測。' },
+  { label: '提案の切り口', text: '「見積りの返事を早くする」から話し始める。ほか2案。' },
+];
+
+// リサーチで選べる2つ。内容は /research の記載と一致させること
+const researchMenu = [
+  { title: '競合5社を比べる', desc: '近い会社5社の料金と特徴を、比較表にまとめます。値段や見せ方を見直したいときに。' },
+  { title: '営業先1社を調べる', desc: '事業の内容と課題の仮説、提案の切り口3案をまとめます。営業や商談の前に。' },
+];
+
+// 作った後の見守り2つ。値段と内容は /homepage（ライト）と /advisor の記載と一致させること
+const afterCare = [
   {
-    icon: 'consult' as const,
-    title: 'まずAI・自動化の無料点検から',
-    desc: '社内で使っているAIや自動化を1時間で確認し、結果をA4 1枚の報告書でお渡しします。先着5社まで。こちらから契約のご案内はしません。',
+    icon: 'hp' as const,
+    target: 'ホームページを見守る',
+    name: 'ホームページの月額プラン',
+    price: '月 5,000円',
+    points: [
+      '毎日、サイトが開けるかを確かめます',
+      '週1回、フォームにテスト送信をして届くかを確かめます',
+      '検索のデータをもとに、毎月1箇所ずつ直します',
+    ],
+    href: '/homepage#monthly',
+    label: '月額プランを見る',
   },
   {
-    icon: 'small-start' as const,
-    title: '見守りは月1.5万円から、縛りなし',
-    desc: '料金は税別。1か月ごとの更新です。1か月前にご連絡いただければ、いつでも解約できます。',
-  },
-  {
-    icon: 'lock' as const,
-    title: 'パスワードをお預かりしません',
-    desc: '見張りは「終わった」の知らせを受けるだけ。こちらから御社のシステムに入りません。',
+    icon: 'pulse' as const,
+    target: 'AIと自動化を見守る',
+    name: 'AIの主治医',
+    price: '月 15,000円から',
+    points: [
+      '社内のAIと自動化を一覧にします',
+      '毎日見張り、止まったらその日のうちに気づいてご連絡します',
+      '社員の方や、ほかの会社が作ったものも見られます',
+    ],
+    href: '/advisor',
+    label: 'AIの主治医を見る',
+    trial: { href: '/advisor#contact', label: '無料点検を申し込む', note: '社内で使っているAIや自動化を1時間で確認し、結果をA4 1枚の報告書でお渡しします（先着5社）。' },
   },
 ];
 
@@ -109,8 +138,8 @@ const techTags = [
 
 
 <Layout
-  title="中小企業のAIの主治医 — 社内のAIと自動化の見守り・システム開発"
-  description="東京・浅草のweassistは、中小企業のAI導入支援・業務システム開発・ホームページ制作を手がけます。営業出身の代表が現場の言葉で伴走し、社内のAIと自動化を見守る月1.5万円からの「AIの主治医」や無料相談にも対応。自社で作り、自社で使い続けている仕組みだけをご提案します。"
+  title="ホームページ制作・システム開発・AI導入 — 中小企業のITパートナー"
+  description="東京・浅草のweassistは、中小企業のホームページ制作（2万円から）・業務システム開発・AI導入を手がけます。営業の現場を続ける代表が、ご相談から制作、公開後の見守りまで一貫して担当。ご相談とお見積りは無料、競合5社の比較や営業先1社の下調べも初回無料です。"
 >
 
   <section class="relative bg-slate-900 text-white overflow-hidden min-h-[800px] flex items-center">
@@ -135,45 +164,212 @@ const techTags = [
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
           </span>
-          中小企業のAIの主治医
+          東京・浅草のITパートナー
         </div>
 
-        <h1 class="text-3xl sm:text-4xl md:text-3xl lg:text-4xl xl:text-5xl font-bold leading-tight tracking-tight md:drop-shadow-lg">
-          社内のAIと自動化に、<br />
-          <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">かかりつけ医を。</span>
+        <h1 class="text-[1.75rem] sm:text-4xl md:text-3xl lg:text-4xl xl:text-5xl xl:leading-tight font-bold leading-tight tracking-tight md:drop-shadow-lg">
+          ホームページも、<br />
+          システムも、AIも。<br />
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">作って、使えるまで<br class="sm:hidden md:inline" />伴走します。</span>
         </h1>
 
         <p class="text-slate-100 md:text-slate-300 text-lg leading-relaxed max-w-lg animate-fade-in-up delay-100 mx-auto md:mx-0 md:drop-shadow-md">
-          社員が作ったAIツールや Excel のマクロを一覧にして毎日見張り、止まったらその日のうちに気づいてご連絡します。見守りは月1.5万円（税別）から。ホームページ制作やシステム開発も承ります。
+          weassistは、中小企業のホームページとシステムを作っています。営業の現場を続ける代表が、ご相談から制作、公開後の見守りまで、最後まで担当します。
         </p>
         
         <div class="pt-4 animate-fade-in-up delay-200">
           <div class="flex flex-wrap gap-4 justify-center md:justify-start animate-float">
 
-            <a href="/advisor#contact" class="px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white rounded-lg font-bold transition-all shadow-lg shadow-blue-900/50 hover:shadow-blue-900/80 md:hover:-translate-y-1">
-              無料点検を申し込む
+            <a href="/contact" class="px-8 py-4 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white rounded-lg font-bold transition-all shadow-lg shadow-blue-900/50 hover:shadow-blue-900/80 md:hover:-translate-y-1">
+              無料で相談する
             </a>
-            <a href="/advisor" class="px-8 py-4 bg-white/5 border border-white/20 hover:bg-white/10 hover:border-white/40 text-white rounded-lg font-bold transition-all md:backdrop-blur-sm hover:-translate-y-1">
-              AIの主治医とは
+            <a href="/research" class="px-8 py-4 bg-white/5 border border-white/20 hover:bg-white/10 hover:border-white/40 text-white rounded-lg font-bold transition-all md:backdrop-blur-sm md:hover:-translate-y-1">
+              無料リサーチを試す
             </a>
 
           </div>
-          <p class="mt-5 text-slate-300 text-sm leading-relaxed max-w-lg mx-auto md:mx-0">無料点検: 社内で使っているAIや自動化を1時間で確認し、結果をA4 1枚の報告書でお渡しします。</p>
         </div>
       </div>
 
-      <div class="relative animate-float hidden md:block">
+      {/* 主役の3サービスの早見。スマホでは見出しに3つとも出ているため省く */}
+      <ul class="hidden md:block space-y-4">
+        {topServices.map((s) => (
+          <li>
+            <a href={s.href} class="group flex items-center gap-5 rounded-2xl border border-slate-700 bg-slate-950/80 p-4 lg:p-5 transition-colors hover:border-cyan-500/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+              <img src={s.image} alt="" width="800" height="450" class="hidden lg:block w-36 shrink-0 rounded-lg ring-1 ring-slate-700/60" />
+              <span class="min-w-0">
+                <span class="block text-lg lg:text-xl font-bold text-white group-hover:text-cyan-300 transition-colors">{s.title}</span>
+                <span class="mt-1 block text-sm font-bold text-slate-300">{s.price}</span>
+              </span>
+              <span class="ml-auto text-cyan-300" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 
-        {/* 見守りのイメージ（タイプ演出はスクリプトで実装） */}
-        <div class="relative z-10 rounded-2xl bg-slate-950 border border-slate-700 shadow-2xl shadow-blue-900/40 ring-1 ring-cyan-500/20 overflow-hidden font-mono text-sm">
-          <div class="flex items-center gap-2 px-4 py-3 bg-slate-800/80 border-b border-slate-700">
-            <span class="w-3 h-3 rounded-full bg-red-400/80"></span>
-            <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
-            <span class="w-3 h-3 rounded-full bg-emerald-400/80"></span>
-            <span class="ml-3 text-slate-400 text-xs">AIの主治医 — 見守りのイメージ</span>
-          </div>
-          <div id="ai-console" class="p-6 h-72 space-y-3 text-slate-300 leading-relaxed overflow-hidden" aria-hidden="true"></div>
+  {/* RESEARCH — 無料で試せる入口。最初の画面のすぐ下に置く。料金・納期・条件は /research の記載と一致させること */}
+  <section class="relative bg-slate-950 border-y border-cyan-500/30 py-16 md:py-20 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <div class="container mx-auto px-6 relative z-10 grid md:grid-cols-2 gap-10 lg:gap-16 items-center">
+      {/* スマホは文章が先、タブレットから上は見本が左・文章が右 */}
+      <div class="md:order-2">
+        <span class="inline-block px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/40 text-cyan-300 text-sm font-bold">まずは無料で試す</span>
+        <h2 class="mt-5 text-2xl sm:text-3xl md:text-2xl lg:text-3xl xl:text-4xl font-black text-white leading-tight">
+          競合5社も、営業先1社も。<br />初回無料でお調べします。
+        </h2>
+        <p class="mt-5 text-slate-300 text-lg leading-relaxed">
+          どちらか1つを選んでください。出典つきの資料にまとめ、3営業日以内にPDFでお届けします。
+        </p>
+        <ul class="mt-6 space-y-4">
+          {researchMenu.map((m) => (
+            <li class="rounded-xl border border-slate-700/60 bg-slate-900/70 p-5">
+              <h3 class="text-lg font-bold text-white">{m.title}</h3>
+              <p class="mt-1 text-sm text-slate-300 leading-relaxed">{m.desc}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+          <a href="/research#apply" class="inline-block px-8 py-4 bg-white text-slate-900 font-bold rounded-full shadow-lg transition-colors hover:bg-cyan-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">
+            無料で1件頼んでみる
+          </a>
+          <a href="/research" class="font-bold text-cyan-300 underline underline-offset-4 hover:text-cyan-200 transition-colors">リサーチの内容を見る</a>
         </div>
+        <p class="mt-5 text-slate-400 text-sm leading-relaxed">無料は、2つのうちどちらか1つを、1社につき1回です。自動で有料に切り替わることはありません。</p>
+      </div>
+
+      {/* 資料の見本。紙に見せるため、ここだけ白地にする */}
+      <figure class="md:order-1">
+        <div class="rounded-xl bg-white text-slate-800 p-5 lg:p-7 shadow-2xl shadow-blue-950/40">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b-2 border-slate-800 pb-3">
+            <p class="text-lg font-black text-slate-900">競合5社の比較</p>
+            <p class="text-sm font-bold text-slate-600">見本（架空の会社）</p>
+          </div>
+          <p class="mt-4 font-bold text-slate-900">結論</p>
+          <p class="mt-1 text-sm leading-relaxed text-slate-700">料金を公開している4社の月額は3,000円から7,500円。無料で試せるのは、1か月契約の2社だけです。</p>
+          <table class="mt-4 w-full text-sm">
+            <caption class="pb-2 text-left font-bold text-slate-900">価格と特徴の比較（月額・税別）</caption>
+            <thead>
+              <tr class="border-y border-slate-300 bg-slate-100 text-left text-slate-700">
+                <th scope="col" class="py-2 pl-2 font-bold">会社</th>
+                <th scope="col" class="py-2 font-bold">料金</th>
+                <th scope="col" class="py-2 font-bold">契約</th>
+                <th scope="col" class="py-2 pr-2 font-bold">お試し</th>
+              </tr>
+            </thead>
+            <tbody>
+              {researchSample.map((c) => (
+                <tr class="border-b border-slate-200">
+                  <th scope="row" class="py-2 pl-2 text-left font-bold text-slate-900">{c.name}</th>
+                  <td class="py-2 whitespace-nowrap">{c.price}</td>
+                  <td class="py-2 whitespace-nowrap">{c.term}</td>
+                  <td class="py-2 pr-2 whitespace-nowrap">{c.trial}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-5 rounded-xl bg-white text-slate-800 p-5 lg:p-7 shadow-2xl shadow-blue-950/40">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b-2 border-slate-800 pb-3">
+            <p class="text-lg font-black text-slate-900">営業先1社の下調べ</p>
+            <p class="text-sm font-bold text-slate-600">見本（架空の会社）</p>
+          </div>
+          <dl class="mt-4 space-y-3 text-sm leading-relaxed">
+            {prospectSample.map((d) => (
+              <div>
+                <dt class="font-bold text-slate-900">{d.label}</dt>
+                <dd class="text-slate-700">{d.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <figcaption class="mt-3 text-center text-sm text-slate-400">お届けする資料のイメージです（会社も数字も架空）。実際の資料では、数字に出典と調べた日付を付けます。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  {/* 01 SERVICE — フルワイドの交互レイアウト（参考: 紙面のような番号見出し + 透かしタイポグラフィ） */}
+  <section class="relative bg-slate-900 py-24 md:py-32 overflow-hidden border-t border-slate-800/60">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <span class="watermark top-8 -right-6" aria-hidden="true">SERVICE</span>
+
+    <div class="container mx-auto px-6 relative z-10">
+      <div class="reveal mb-16 md:mb-24">
+        <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">01</span>
+        <h2 class="text-4xl md:text-6xl font-black tracking-tight text-white">Service</h2>
+        <p class="mt-3 text-slate-400 font-bold">提供サービス — 作るところから、使えるようになるまで</p>
+      </div>
+
+      <div class="space-y-20 md:space-y-28">
+        {topServices.map((s, i) => (
+          <a href={s.href} class="reveal group grid md:grid-cols-2 gap-8 md:gap-16 items-center">
+            <div class={i % 2 === 1 ? 'md:order-2' : ''}>
+              <div class="rounded-2xl overflow-hidden ring-1 ring-slate-700/60 shadow-2xl shadow-blue-950/40">
+                <img
+                  src={s.image}
+                  alt=""
+                  width="800"
+                  height="450"
+                  loading="lazy"
+                  class="w-full object-cover md:group-hover:scale-[1.03] md:transition-transform md:duration-700"
+                />
+              </div>
+            </div>
+            <div class={i % 2 === 1 ? 'md:order-1' : ''}>
+              <h3 class="text-2xl md:text-3xl font-bold text-white group-hover:text-cyan-300 transition-colors">{s.title}</h3>
+              <p class="mt-2 mb-4 text-lg font-black text-cyan-300">{s.price}</p>
+              <p class="text-slate-400 leading-relaxed mb-6">
+                {s.desc}
+              </p>
+              <span class="text-cyan-300 font-bold text-sm inline-flex items-center gap-1">
+                詳しく見る <span class="group-hover:translate-x-1 transition-transform">→</span>
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <a href="/services#dx" class="reveal group mt-20 md:mt-28 flex flex-col md:flex-row md:items-center gap-4 md:gap-8 rounded-2xl border border-slate-700/60 bg-slate-950/60 p-6 md:p-8 md:hover:border-cyan-500/40 transition-colors">
+        <MiniIcon name="dx" class="w-12 h-12 shrink-0" />
+        <div>
+          <h3 class="text-xl font-bold text-white group-hover:text-cyan-300 transition-colors">何から始めるか、決まっていない方へ</h3>
+          <p class="mt-2 text-slate-400 leading-relaxed">いまの業務の流れを伺い、何をデジタルにすると楽になるかの整理からお手伝いします（DXコンサルティング）。</p>
+        </div>
+        <span class="md:ml-auto shrink-0 text-cyan-300 font-bold text-sm">詳しく見る →</span>
+      </a>
+    </div>
+  </section>
+
+  {/* 02 WORKS */}
+  <section class="relative bg-slate-950 py-24 md:py-32 overflow-hidden">
+    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
+    <div class="hidden md:block absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-blue-600 rounded-full blur-[140px] opacity-25"></div>
+    <div class="hidden md:block absolute bottom-[-20%] right-[-10%] w-[400px] h-[400px] bg-cyan-500 rounded-full blur-[120px] opacity-20"></div>
+    <span class="watermark top-8 -right-6" aria-hidden="true">WORKS</span>
+
+    <div class="container mx-auto px-6 relative z-10">
+      <div class="reveal mb-14 md:mb-20 flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">02</span>
+          <h2 class="text-4xl md:text-6xl font-black tracking-tight text-white">Works</h2>
+          <p class="mt-3 text-slate-400 font-bold">実績 — お客様のサイト制作と、自ら作って使い続けている仕組み</p>
+        </div>
+        <a href="/works" class="hidden md:inline-block px-6 py-3 border border-slate-600 text-slate-200 rounded-full font-bold text-sm hover:bg-white/5 hover:border-slate-400 transition-all">
+          実績一覧を見る →
+        </a>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+        {featuredWorks.map((work) => (
+          <WorkCard work={work} dark />
+        ))}
+      </div>
+
+      <div class="text-center md:hidden">
+        <a href="/works" class="inline-block px-8 py-4 border border-slate-600 text-slate-200 rounded-full font-bold text-sm hover:bg-white/5 hover:border-slate-400 transition-all">
+          実績一覧を見る →
+        </a>
       </div>
     </div>
   </section>
@@ -204,116 +400,57 @@ const techTags = [
     </div>
   </section>
 
-  {/* 01 AI DOCTOR — 月額のストック商品「AIの主治医」（/advisor）。トップの主役。最初の画面のすぐ下に置く。内容は /advisor の記載（料金・解約条件・約束）と揃えること */}
-  <section class="relative bg-slate-950 py-24 md:py-32 overflow-hidden">
+  {/* 03 AFTER — 作った後の見守り。HPの月額プランと「AIの主治医」を並べる。無料点検のボタンはトップではここだけに置く */}
+  <section class="relative bg-slate-900 py-24 md:py-32 overflow-hidden">
     <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
-    <span class="watermark top-8 -left-6" aria-hidden="true">DOCTOR</span>
+    <span class="watermark top-8 -left-6" aria-hidden="true">SUPPORT</span>
 
     <div class="container mx-auto px-6 relative z-10">
       <div class="reveal mb-14 md:mb-20">
-        <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">01</span>
-        <h2 class="text-4xl md:text-6xl font-black tracking-tight text-white">AI Doctor</h2>
-        <p class="mt-3 text-slate-400 font-bold">AIの主治医 — 社内のAIと自動化を、一覧にして毎日見守ります</p>
+        <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">03</span>
+        <h2 class="text-4xl md:text-6xl font-black tracking-tight text-white">Support</h2>
+        <p class="mt-3 text-slate-400 font-bold">作った後も、見守ります — どちらも長期の縛りはありません。料金は税別です</p>
       </div>
 
-      {/* 縁のグラデーションは1pxの外枠で表現（filterを使わないのでiOSでも安全） */}
-      <div class="reveal rounded-3xl bg-gradient-to-br from-blue-600 via-cyan-500 to-blue-600 p-px shadow-2xl shadow-blue-950/40">
-        <div class="rounded-3xl bg-slate-900 p-8 md:p-12">
-          <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
-
-            <div>
-              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-300 text-sm font-mono">
-                中小企業のAIの主治医
-              </span>
-
-              <p class="mt-6 text-2xl md:text-3xl font-bold text-white leading-snug">
-                作った人がいなくても、<br />
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-300">直せる状態</span>に。
-              </p>
-
-              <p class="mt-5 text-slate-400 leading-relaxed">
-                社員が作ったAIツールや自動化を一覧にし、止まったらその日のうちに気づき、止まったときの手作業の戻し方まで残します。
-                自社でも、毎朝AIだけで記事を書いて公開する仕組みなど十数本の自動処理を、毎日見張って直しています。
-              </p>
-
-              <a
-                href="/advisor"
-                class="mt-8 inline-block px-8 py-4 bg-white text-slate-900 font-bold rounded-full shadow-lg transition-all md:hover:bg-blue-50 md:hover:-translate-y-1"
-              >
-                AIの主治医を見る →
-              </a>
-            </div>
-
-            <ul class="space-y-6">
-              {advisorPoints.map((p) => (
-                <li class="flex items-start gap-5">
-                  <div class="w-14 h-14 shrink-0 rounded-2xl bg-slate-950 bg-[radial-gradient(circle_at_30%_25%,rgba(37,99,235,0.4),transparent_70%)] ring-1 ring-cyan-400/25 flex items-center justify-center">
-                    <MiniIcon name={p.icon} class="w-8 h-8" />
-                  </div>
-                  <div>
-                    <h3 class="text-lg font-bold text-white">{p.title}</h3>
-                    <p class="mt-1.5 text-slate-400 text-sm leading-relaxed">{p.desc}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  {/* 02 SERVICE — フルワイドの交互レイアウト（参考: 紙面のような番号見出し + 透かしタイポグラフィ） */}
-  <section class="relative bg-slate-950 py-24 md:py-32 overflow-hidden border-t border-slate-800/60">
-    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
-    <span class="watermark top-8 -right-6" aria-hidden="true">SERVICE</span>
-
-    <div class="container mx-auto px-6 relative z-10">
-      <div class="reveal mb-16 md:mb-24">
-        <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">02</span>
-        <h2 class="text-4xl md:text-6xl font-black tracking-tight text-white">Service</h2>
-        <p class="mt-3 text-slate-400 font-bold">提供サービス — 課題に合わせてワンストップで提供します</p>
-      </div>
-
-      <div class="space-y-20 md:space-y-28">
-        {topServices.map((s, i) => (
-          <a href={s.href} class="reveal group grid md:grid-cols-2 gap-8 md:gap-16 items-center">
-            <div class={i % 2 === 1 ? 'md:order-2' : ''}>
-              <div class="rounded-2xl overflow-hidden ring-1 ring-slate-700/60 shadow-2xl shadow-blue-950/40">
-                <img
-                  src={s.image}
-                  alt=""
-                  width="800"
-                  height="450"
-                  loading="lazy"
-                  class="w-full object-cover md:group-hover:scale-[1.03] md:transition-transform md:duration-700"
-                />
+      <div class="grid lg:grid-cols-2 gap-8 items-stretch">
+        {afterCare.map((c) => (
+          <div class="flex flex-col rounded-2xl border border-slate-700/60 bg-slate-950/60 p-7 md:p-10">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 shrink-0 rounded-2xl bg-slate-950 bg-[radial-gradient(circle_at_30%_25%,rgba(37,99,235,0.4),transparent_70%)] ring-1 ring-cyan-400/25 flex items-center justify-center">
+                <MiniIcon name={c.icon} class="w-8 h-8" />
+              </div>
+              <div>
+                <p class="text-sm font-bold text-cyan-300">{c.target}</p>
+                <h3 class="text-xl md:text-2xl font-bold text-white">{c.name}</h3>
               </div>
             </div>
-            <div class={i % 2 === 1 ? 'md:order-1' : ''}>
-              <h3 class="text-2xl md:text-3xl font-bold text-white mb-4 group-hover:text-cyan-300 transition-colors">{s.title}</h3>
-              <p class="text-slate-400 leading-relaxed mb-6">
-                {s.desc}
-              </p>
-              <span class="text-cyan-300 font-bold text-sm inline-flex items-center gap-1">
-                詳しく見る <span class="group-hover:translate-x-1 transition-transform">→</span>
-              </span>
+            <p class="mt-6 text-3xl font-black text-white">{c.price}</p>
+            <ul class="mt-5 space-y-3 grow">
+              {c.points.map((t) => (
+                <li class="flex gap-3 text-slate-300 leading-relaxed"><span class="text-cyan-400 shrink-0" aria-hidden="true">✓</span>{t}</li>
+              ))}
+            </ul>
+            {c.trial && <p class="mt-6 text-sm text-slate-400 leading-relaxed">無料点検: {c.trial.note}</p>}
+            <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+              {c.trial && (
+                <a href={c.trial.href} class="px-7 py-3.5 border border-cyan-500/50 text-cyan-300 font-bold rounded-full transition-colors hover:bg-cyan-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300">{c.trial.label}</a>
+              )}
+              <a href={c.href} class="font-bold text-cyan-300 hover:text-cyan-200 transition-colors">{c.label} →</a>
             </div>
-          </a>
+          </div>
         ))}
       </div>
     </div>
   </section>
 
-  {/* 03 REASON — ダークガラスのカード */}
-  <section class="relative bg-slate-900 py-24 md:py-32 overflow-hidden">
+  {/* 04 REASON — ダークガラスのカード */}
+  <section class="relative bg-slate-950 py-24 md:py-32 overflow-hidden">
     <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
     <span class="watermark top-8 -left-6" aria-hidden="true">REASON</span>
 
     <div class="container mx-auto px-6 relative z-10">
       <div class="reveal mb-14 md:mb-20">
-        <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">03</span>
+        <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">04</span>
         <h2 class="text-4xl md:text-6xl font-black tracking-tight text-white">Reason</h2>
         <p class="mt-3 text-slate-400 font-bold">選ばれる理由</p>
       </div>
@@ -339,39 +476,6 @@ const techTags = [
             </div>
           </div>
         ))}
-      </div>
-    </div>
-  </section>
-
-  {/* 04 WORKS */}
-  <section class="relative bg-slate-950 py-24 md:py-32 overflow-hidden">
-    <div class="absolute inset-0 bg-[url('/grid-pattern.svg')] opacity-[0.07]"></div>
-    <div class="hidden md:block absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-blue-600 rounded-full blur-[140px] opacity-25"></div>
-    <div class="hidden md:block absolute bottom-[-20%] right-[-10%] w-[400px] h-[400px] bg-cyan-500 rounded-full blur-[120px] opacity-20"></div>
-    <span class="watermark top-8 -right-6" aria-hidden="true">WORKS</span>
-
-    <div class="container mx-auto px-6 relative z-10">
-      <div class="reveal mb-14 md:mb-20 flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <span class="block font-mono text-cyan-400 text-base md:text-lg tracking-widest mb-1">04</span>
-          <h2 class="text-4xl md:text-6xl font-black tracking-tight text-white">Works</h2>
-          <p class="mt-3 text-slate-400 font-bold">実績 — お客様のサイト制作と、自ら作って使い続けている仕組み</p>
-        </div>
-        <a href="/works" class="hidden md:inline-block px-6 py-3 border border-slate-600 text-slate-200 rounded-full font-bold text-sm hover:bg-white/5 hover:border-slate-400 transition-all">
-          実績一覧を見る →
-        </a>
-      </div>
-
-      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-        {featuredWorks.map((work) => (
-          <WorkCard work={work} dark />
-        ))}
-      </div>
-
-      <div class="text-center md:hidden">
-        <a href="/works" class="inline-block px-8 py-4 border border-slate-600 text-slate-200 rounded-full font-bold text-sm hover:bg-white/5 hover:border-slate-400 transition-all">
-          実績一覧を見る →
-        </a>
       </div>
     </div>
   </section>
@@ -488,7 +592,7 @@ const techTags = [
         ビジネスの課題を、<br class="md:hidden" />技術で解決しませんか？
       </h2>
       <p class="text-slate-300 mb-10 max-w-2xl mx-auto text-lg">
-        AI導入やシステム開発に関するご相談は無料です。<br />
+        ホームページ制作、システム開発、AI導入のご相談は無料です。<br />
         まずはお気軽にお問い合わせください。
       </p>
       <a href="/contact" class="inline-block px-10 py-5 bg-white text-slate-900 font-bold text-lg rounded-full shadow-lg hover:bg-blue-50 transition-all hover:-translate-y-1 hover:shadow-blue-900/50">
@@ -598,87 +702,6 @@ const techTags = [
 
 <script>
   // ============================================
-  // 見守りのイメージ画面のタイプ演出
-  // ============================================
-  let consoleTimeoutId: number | undefined;
-
-  const CONSOLE_LINES = [
-    { type: 'cmd', text: '毎朝の売上集計メール、今日は動いた？' },
-    { type: 'ai', text: '「終わった」の知らせが届いていません。止まっています。原因を調べて、ご連絡します。' },
-    { type: 'cmd', text: 'パスワードを渡していないのに、なぜ分かるの？' },
-    { type: 'ai', text: '決まった時間に知らせが来なければ、止まったと分かる仕組みです。' },
-    { type: 'sys', text: '── 御社のシステムには入りません ──' },
-  ];
-
-  document.addEventListener('astro:page-load', () => {
-    const box = document.getElementById('ai-console');
-    if (!box) return;
-    if (consoleTimeoutId) clearTimeout(consoleTimeoutId);
-
-    const schedule = (fn: () => void, ms: number) => {
-      consoleTimeoutId = setTimeout(fn, ms) as unknown as number;
-    };
-
-    // 画面外（スマホでは非表示のため常時）ではDOM書き換えを止める
-    let consoleVisible = false;
-    const visObserver = new IntersectionObserver(([entry]) => {
-      consoleVisible = entry.isIntersecting;
-    });
-    visObserver.observe(box);
-
-    const makeLine = (type: string) => {
-      const line = document.createElement('div');
-      const prefix = document.createElement('span');
-      const body = document.createElement('span');
-      if (type === 'cmd') {
-        prefix.textContent = '❯ ';
-        prefix.className = 'text-cyan-400';
-        body.className = 'text-slate-100';
-      } else if (type === 'ai') {
-        prefix.textContent = '✓ ';
-        prefix.className = 'text-emerald-400';
-        body.className = 'text-slate-300';
-      } else {
-        line.className = 'text-slate-400 text-xs text-center pt-2';
-      }
-      line.append(prefix, body);
-      box.appendChild(line);
-      return body;
-    };
-
-    const run = (lineIdx: number) => {
-      if (!document.body.contains(box)) return;
-      if (!consoleVisible) {
-        schedule(() => run(lineIdx), 600);
-        return;
-      }
-      if (lineIdx >= CONSOLE_LINES.length) {
-        // 一巡したらしばらく見せてからリセット
-        schedule(() => { box.innerHTML = ''; run(0); }, 6000);
-        return;
-      }
-      const { type, text } = CONSOLE_LINES[lineIdx];
-      const body = makeLine(type);
-      let charIdx = 0;
-      const typeChar = () => {
-        if (!document.body.contains(box)) return;
-        body.textContent = text.slice(0, ++charIdx);
-        if (charIdx < text.length) {
-          schedule(typeChar, type === 'cmd' ? 55 : 22);
-        } else {
-          schedule(() => run(lineIdx + 1), 750);
-        }
-      };
-      typeChar();
-    };
-
-    box.innerHTML = '';
-    run(0);
-  });
-</script>
-
-<script>
-  // ============================================
   // ヒーロー背景のパーティクル・ネットワーク
   // ============================================
   let netRafId: number | undefined;
@@ -688,7 +711,7 @@ const techTags = [
     if (!canvas) return;
     if (netRafId) cancelAnimationFrame(netRafId);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    // スマホではコンソールも非表示のため、背景パーティクルごと無効化（負荷対策）
+    // スマホでは背景パーティクルを無効化（負荷対策）
     if (window.matchMedia('(max-width: 767px)').matches) return;
 
     const ctx = canvas.getContext('2d');
