@@ -25,8 +25,8 @@ const logoText = SITE_DATA.nameEn?.replace(' Inc.', '') || SITE_DATA.name;
   id="main-header" 
   class="fixed top-0 left-0 w-full z-50 transition-transform duration-300 -translate-y-full"
 >
-  {/* backdrop-blurはスクロール毎に再描画が走りスマホで重いため、モバイルはほぼ不透明の紺で代替 */}
-  <div id="header-bg" class="absolute inset-0 bg-slate-900 md:bg-slate-900/70 md:backdrop-blur-md shadow-md shadow-slate-950/40 border-b border-slate-800/60 transition-opacity duration-500"></div>
+  {/* トップの明るい画面の上でも文字が読めるよう、透かさない紺にする */}
+  <div id="header-bg" class="absolute inset-0 bg-slate-900 shadow-md shadow-slate-950/40 border-b border-slate-800/60 transition-opacity duration-500"></div>
 
   <div class="container mx-auto px-6 h-20 flex items-center justify-between relative z-50">
 
@@ -86,6 +86,13 @@ const logoText = SITE_DATA.nameEn?.replace(' Inc.', '') || SITE_DATA.name;
     </a>
   </div>
 </header>
+
+<style>
+  /* 画面の上に隠れている間は、影だけが画面の端に見えないようにする */
+  #main-header.-translate-y-full #header-bg {
+    box-shadow: none;
+  }
+</style>
 
 <script>
   document.addEventListener('astro:page-load', () => {
