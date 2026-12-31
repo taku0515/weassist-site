@@ -86,7 +86,10 @@ const heads = ['日付', '得意先', '品名', '数', '状況'];
         </ul>
       </div>
     </div>
-    <p class="after" data-after><span>同じ中身が、</span><br class="md:hidden" /><span>ひと目で</span><span>分かる画面に。</span></p>
+    {/* 演出に合わせて順に出る言葉（出る時と消える時は下の SAY） */}
+    <p class="after short" data-say><span>エクセルの</span><span>データを</span></p>
+    <p class="after short" data-say><span>システムへ</span></p>
+    <p class="after" data-say><span>同じ中身が、</span><br class="md:hidden" /><span>ひと目で</span><span>分かる画面に。</span></p>
 
     <div class="camera">
       {stages.map((st) => (
@@ -177,19 +180,19 @@ const heads = ['日付', '得意先', '品名', '数', '状況'];
   .bold { font-weight: calc(400 + var(--t) * 300); }
 
   /* 動きのあるとき: 画面を固定し、斜めの表が正面を向いてから組み変わる */
-  .live { height: 320vh; }
+  .live { height: 400vh; }
   .live .scene { position: sticky; top: 0; height: 100vh; height: 100svh; padding: 0; overflow: hidden; }
   .live .intro { position: absolute; inset: 0; z-index: 3; padding-top: 3.5rem; }
   .live .after { display: block; position: absolute; left: 0; right: 0; top: 13vh; text-align: center; font-size: clamp(1.5rem, 3.4vw, 3rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.25; opacity: 0; }
   .live .camera { position: absolute; left: 50%; top: 56%; margin: 0; width: min(86vw, 112vh, 1180px); transform-origin: center; }
   .live .fine { position: absolute; left: 0; right: 0; bottom: 2.5vh; margin: 0; opacity: 0; }
-  @media (max-width: 767px) { .live .camera { width: min(82vw, 38svh); top: 57%; } .live .after { top: 5.75rem; font-size: 1.4rem; } }
+  @media (max-width: 767px) { .live .camera { width: min(82vw, 38svh); top: 57%; } .live .after { top: 5.75rem; font-size: 1.4rem; } .live .short { top: 6.4rem; font-size: 1.6rem; } }
   /* 高さの低い画面（横向きのスマホ、小さなノートパソコン）: 上下に重ねず、文を左、画面を右に並べる。
      右端の84pxは「上へ戻る」ボタンの分 */
   @media (max-height: 760px) and (orientation: landscape) {
     .live { --cam: min(60vw, (100svh - 6.5rem) * var(--ratio)); }
     .live .camera { width: var(--cam); left: calc(100vw - 84px - var(--cam) / 2); top: calc(50% + 2.5rem); }
-    .live .after { display: flex; flex-direction: column; justify-content: center; top: 5rem; bottom: 0; left: 4vw; right: calc(var(--cam) + 84px + 1rem); text-align: left; font-size: clamp(1.2rem, 3vw, 2.5rem); }
+    .live .after, .live .short { display: flex; flex-direction: column; justify-content: center; top: 5rem; bottom: 0; left: 4vw; right: calc(var(--cam) + 84px + 1rem); text-align: left; font-size: clamp(1.2rem, 3vw, 2.5rem); }
     .live .after br { display: none; }
     .live .fine { bottom: 0.75rem; left: 4vw; right: calc(var(--cam) + 84px + 1rem); text-align: left; font-size: 0.7rem; }
     .live .intro { padding-top: 1rem; }
@@ -209,13 +212,16 @@ const heads = ['日付', '得意先', '品名', '数', '状況'];
     const scene = root.querySelector<HTMLElement>('.scene')!;
     const cam = root.querySelector<HTMLElement>('.camera')!;
     const intro = root.querySelector<HTMLElement>('[data-intro]')!;
-    const after = root.querySelector<HTMLElement>('[data-after]')!;
+    const says = [...root.querySelectorAll<HTMLElement>('[data-say]')];
     const fine = root.querySelector<HTMLElement>('.fine')!;
     const stages = [...root.querySelectorAll<HTMLElement>('[data-stage]')];
     const rows = [...root.querySelectorAll<HTMLElement>('[data-row]')];
     const clamp = (v: number) => Math.min(1, Math.max(0, v));
     const ease = (v: number) => (v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2);
     const part = (p: number, a: number, b: number) => ease(clamp((p - a) / (b - a)));
+
+    // 3つの言葉が出始める所と消え終わる所（スクロールの進み 0〜1）。前の言葉が消えてから次を出す
+    const SAY = [[0.25, 0.43], [0.44, 0.86], [0.88, 2]];
 
     let p = -1;
     let raf = 0;
@@ -230,7 +236,7 @@ const heads = ['日付', '得意先', '品名', '数', '状況'];
       // 文章とボタンが1画面に入りきらない小さな画面では、固定せずに組み変わった後の画面を見せる
       if (intro.scrollHeight > scene.offsetHeight + 1) {
         root.classList.remove('live');
-        [cam, intro, after, fine].forEach((el) => el.removeAttribute('style'));
+        [cam, intro, ...says, fine].forEach((el) => el.removeAttribute('style'));
         stages.forEach((el) => el.style.removeProperty('--g'));
         rows.forEach((el) => ['--t', '--lift', 'z-index'].forEach((k) => el.style.removeProperty(k)));
         return;
@@ -253,7 +259,7 @@ const heads = ['日付', '得意先', '品名', '数', '状況'];
       wake();
     };
     const draw = () => {
-      const flat = 1 - part(p, 0, 0.32);
+      const flat = 1 - part(p, 0, 0.26);
       const phone = small();
       // 最初は文章に重ならない所へ傾けて置く（パソコンは右、スマホは下）
       const s = phone ? 1.05 : 0.74;
@@ -262,12 +268,15 @@ const heads = ['日付', '得意先', '品名', '数', '状況'];
       intro.style.opacity = String(1 - gone);
       intro.style.transform = `translateY(${-60 * gone}px)`;
       intro.style.visibility = gone === 1 ? 'hidden' : 'visible';
-      const end = clamp((p - 0.82) / 0.08);
-      after.style.opacity = fine.style.opacity = String(end);
-      stages.forEach((el) => el.style.setProperty('--g', part(p, 0.38, 0.6).toFixed(4)));
+      says.forEach((el, i) => {
+        const [from, to] = SAY[i];
+        el.style.opacity = String(Math.min(clamp((p - from) / 0.04), clamp((to - p) / 0.03)));
+      });
+      fine.style.opacity = says[2].style.opacity;
+      stages.forEach((el) => el.style.setProperty('--g', part(p, 0.43, 0.62).toFixed(4)));
       rows.forEach((el) => {
         const i = Number(el.dataset.row);
-        const t = part(p, 0.37 + i * 0.05, 0.53 + i * 0.05);
+        const t = part(p, 0.42 + i * 0.045, 0.57 + i * 0.045);
         el.style.setProperty('--t', t.toFixed(4));
         el.style.setProperty('--lift', Math.sin(Math.PI * t).toFixed(3));
         el.style.zIndex = t > 0 && t < 1 ? '2' : '1';
