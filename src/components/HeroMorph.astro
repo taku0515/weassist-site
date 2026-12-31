@@ -54,12 +54,12 @@ const box = (a: number[], b: number[]) => `--x0:${a[0]};--y0:${a[1]};--w0:${a[2]
 const pos = (a: XY, b: XY) => `--x0:${a[0]};--y0:${a[1]};--s0:${a[2]};--x1:${b[0]};--y1:${b[1]};--s1:${b[2]}`;
 const heads = ['日付', '得意先', '品名', '数', '状況'];
 ---
-<section class="hero2 bg-slate-950 text-white" data-morph>
+<section class="hero2 bg-slate-950 text-white" data-morph style={`--ratio:${stages[0].W / stages[0].H}`}>
   <div class="scene">
     <div class="intro" data-intro>
       <div class="container mx-auto flex h-full flex-col px-6">
         <div class="md:my-auto md:w-[46%] lg:w-[42%]" data-words>
-          <p class="text-sm font-bold text-slate-300">ITパートナー</p>
+          <p class="w-fit px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/40 text-cyan-300 text-sm font-bold">ITパートナー</p>
           <h1 class="mt-4 text-[2.1rem] sm:text-5xl md:text-[2.5rem] lg:text-5xl xl:text-6xl font-bold leading-tight sm:leading-tight md:leading-tight lg:leading-tight xl:leading-tight tracking-tight">
             ホームページも<br />
             システムもAIも<br />
@@ -70,7 +70,7 @@ const heads = ['日付', '得意先', '品名', '数', '状況'];
             weassistは、中小企業のホームページとシステムを作っています。営業の現場を続ける代表が、ご相談から制作、公開後の見守りまで、最後まで担当します。
           </p>
           <div class="mt-8 flex flex-wrap gap-3 text-sm sm:text-base">
-            <a href="/contact" class="rounded-lg bg-blue-600 px-4 py-3.5 font-bold text-white transition-colors hover:bg-blue-500 sm:px-7 sm:py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">無料で相談する</a>
+            <a href="/contact" class="rounded-lg bg-cyan-300 px-4 py-3.5 font-bold text-slate-950 transition-colors hover:bg-cyan-200 sm:px-7 sm:py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">無料で相談する</a>
             <a href="/research" class="rounded-lg border border-slate-500 px-4 py-3.5 font-bold text-white transition-colors hover:border-white sm:px-7 sm:py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">無料リサーチを試す</a>
           </div>
         </div>
@@ -86,7 +86,7 @@ const heads = ['日付', '得意先', '品名', '数', '状況'];
         </ul>
       </div>
     </div>
-    <p class="after" data-after>同じ中身が、<br class="md:hidden" />ひと目で分かる画面に。</p>
+    <p class="after" data-after><span>同じ中身が、</span><br class="md:hidden" /><span>ひと目で</span><span>分かる画面に。</span></p>
 
     <div class="camera">
       {stages.map((st) => (
@@ -127,12 +127,13 @@ const heads = ['日付', '得意先', '品名', '数', '状況'];
   .scene { position: relative; padding: 5rem 0 3rem; }
   .camera { margin: 3rem auto 0; width: 88vw; }
   .after { display: none; }
+  .after span { display: inline-block; }
   .fine { margin-top: 1rem; text-align: center; font-size: 0.8rem; color: #94a3b8; }
 
   .stage { --u: calc(100cqw / var(--W)); --t: 1; --g: 1; position: relative; width: 100%; overflow: hidden; background: #fff; color: #0f172a; }
   .camera { container-type: inline-size; }
   .is-d { display: none; }
-  @media (min-width: 768px) { .is-d { display: block; } .is-m { display: none; } }
+  @media (min-width: 768px), (max-height: 760px) and (orientation: landscape) { .is-d { display: block; } .is-m { display: none; } }
 
   .stage b, .stage i, .row, .f { position: absolute; font-style: normal; }
   .sheet { position: absolute; inset: 0; opacity: calc(1 - var(--g) * 1.6); background: #fff; }
@@ -183,13 +184,29 @@ const heads = ['日付', '得意先', '品名', '数', '状況'];
   .live .camera { position: absolute; left: 50%; top: 56%; margin: 0; width: min(86vw, 112vh, 1180px); transform-origin: center; }
   .live .fine { position: absolute; left: 0; right: 0; bottom: 2.5vh; margin: 0; opacity: 0; }
   @media (max-width: 767px) { .live .camera { width: min(82vw, 38svh); top: 57%; } .live .after { top: 5.75rem; font-size: 1.4rem; } }
+  /* 高さの低い画面（横向きのスマホ、小さなノートパソコン）: 上下に重ねず、文を左、画面を右に並べる。
+     右端の84pxは「上へ戻る」ボタンの分 */
+  @media (max-height: 760px) and (orientation: landscape) {
+    .live { --cam: min(60vw, (100svh - 6.5rem) * var(--ratio)); }
+    .live .camera { width: var(--cam); left: calc(100vw - 84px - var(--cam) / 2); top: calc(50% + 2.5rem); }
+    .live .after { display: flex; flex-direction: column; justify-content: center; top: 5rem; bottom: 0; left: 4vw; right: calc(var(--cam) + 84px + 1rem); text-align: left; font-size: clamp(1.2rem, 3vw, 2.5rem); }
+    .live .after br { display: none; }
+    .live .fine { bottom: 0.75rem; left: 4vw; right: calc(var(--cam) + 84px + 1rem); text-align: left; font-size: 0.7rem; }
+    .live .intro { padding-top: 1rem; }
+    .live .intro h1 { margin-top: 0.5rem; font-size: 7.2svh; line-height: 1.22; }
+    .live .intro h1 + p { margin-top: 0.5rem; font-size: clamp(0.75rem, 2.8svh, 1rem); line-height: 1.6; }
+    .live .intro h1 + p + div { margin-top: clamp(0.75rem, 3svh, 1.75rem); font-size: clamp(0.8rem, 2.4svh, 1rem); }
+    .live .intro h1 + p + div a { padding: 0.8em 1.4em; }
+    .live [data-words] { width: 52%; }
+  }
+  @media (max-height: 560px) and (orientation: landscape) { .live .intro ul { display: none; } }
 </style>
 
 <script>
   document.addEventListener('astro:page-load', () => {
     const root = document.querySelector<HTMLElement>('[data-morph]');
     if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    root.classList.add('live');
+    const scene = root.querySelector<HTMLElement>('.scene')!;
     const cam = root.querySelector<HTMLElement>('.camera')!;
     const intro = root.querySelector<HTMLElement>('[data-intro]')!;
     const after = root.querySelector<HTMLElement>('[data-after]')!;
@@ -202,12 +219,23 @@ const heads = ['日付', '得意先', '品名', '数', '状況'];
 
     let p = -1;
     let raf = 0;
+    // 縦に長いスマホの並べ方をする幅か（横向きのスマホは、パソコンと同じ左右の並べ方）
+    const small = () => innerWidth < 768 && !matchMedia('(max-height: 760px) and (orientation: landscape)').matches;
     const goal = () => clamp(-root.getBoundingClientRect().top / (root.offsetHeight - innerHeight));
     let offX = 0;
     let offY = 0;
     // 傾けた表の置き場所を、文章の実際の大きさから決める（どの画面幅でも重ならない）
     const place = () => {
-      const phone = innerWidth < 768;
+      root.classList.add('live');
+      // 文章とボタンが1画面に入りきらない小さな画面では、固定せずに組み変わった後の画面を見せる
+      if (intro.scrollHeight > scene.offsetHeight + 1) {
+        root.classList.remove('live');
+        [cam, intro, after, fine].forEach((el) => el.removeAttribute('style'));
+        stages.forEach((el) => el.style.removeProperty('--g'));
+        rows.forEach((el) => ['--t', '--lift', 'z-index'].forEach((k) => el.style.removeProperty(k)));
+        return;
+      }
+      const phone = small();
       const keep = p;
       p = 0; offX = 0; offY = 0;
       draw();
@@ -220,12 +248,13 @@ const heads = ['日付', '得意先', '品名', '数', '状況'];
         offX = words.right + 32 - sheet.left;
         offY = innerHeight * -0.1;
       }
-      p = keep;
+        p = keep;
       draw();
+      wake();
     };
     const draw = () => {
       const flat = 1 - part(p, 0, 0.32);
-      const phone = innerWidth < 768;
+      const phone = small();
       // 最初は文章に重ならない所へ傾けて置く（パソコンは右、スマホは下）
       const s = phone ? 1.05 : 0.74;
       cam.style.transform = `translate(calc(-50% + ${offX * flat}px), calc(-50% + ${offY * flat}px)) perspective(1700px) rotateX(${36 * flat}deg) rotateZ(${-16 * flat}deg) scale(${1 + (s - 1) * flat})`;
@@ -245,12 +274,15 @@ const heads = ['日付', '得意先', '品名', '数', '状況'];
       });
     };
     const step = () => {
+      raf = 0;
+      if (!root.classList.contains('live')) return;
       const d = goal() - p;
       p += Math.abs(d) < 0.0004 ? d : d * 0.16;
       draw();
       raf = d !== 0 && Math.abs(d) >= 0.0004 && root.isConnected ? requestAnimationFrame(step) : 0;
     };
     const wake = () => { if (!raf) raf = requestAnimationFrame(step); };
+    root.classList.add('live');
     p = goal();
     place();
     addEventListener('scroll', wake, { passive: true });
