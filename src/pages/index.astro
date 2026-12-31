@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import WorkCard from '../components/WorkCard.astro';
+import SitePreview from '../components/SitePreview.astro';
 import MiniIcon from '../components/MiniIcon.astro';
 import ExternalMark from '../components/ExternalMark.astro';
 import { getCollection } from 'astro:content';
@@ -136,14 +137,14 @@ const blogPosts = await getLatestBlogPosts();
   description="東京・浅草のweassistは、中小企業のホームページ制作（2万円から）・業務システム開発・AI導入を手がけます。営業の現場を続ける代表が、ご相談から制作、公開後の見守りまで一貫して担当。ご相談とお見積りは無料、競合5社の比較や営業先1社の下調べも初回無料です。"
 >
 
-  {/* 最初の画面 — 明るい無地。動き・光・グラデーション・イラストは使わず、差し色は藍1色（design-system/pages/home.md） */}
-  <section class="bg-[#faf8f4] text-stone-900">
-    <div class="container mx-auto px-6 py-14 md:py-20 lg:py-24 grid md:grid-cols-2 gap-12 lg:gap-16 items-center">
+  {/* 最初の画面 — つやのない紺の無地。光・グラデーション・点滅・自動で動く飾りは使わず、差し色は朱1色（design-system/pages/home.md） */}
+  <section class="bg-[#13203a] text-[#f3ede0]">
+    <div class="container mx-auto px-6 pt-14 pb-12 md:pt-20 md:pb-16 grid md:grid-cols-2 gap-12 lg:gap-16 items-center">
 
       <div>
         <p class="flex items-baseline gap-3">
           <span class="text-xl font-bold tracking-tight">weassist</span>
-          <span class="text-sm text-stone-600">ITパートナー</span>
+          <span class="text-sm text-[#f3ede0]/75">ITパートナー</span>
         </p>
 
         <h1 class="mt-8 text-[1.75rem] sm:text-4xl md:text-3xl lg:text-4xl xl:text-[2.75rem] font-bold leading-snug sm:leading-snug md:leading-snug lg:leading-snug xl:leading-snug">
@@ -152,63 +153,51 @@ const blogPosts = await getLatestBlogPosts();
           同じ担当者が作ります。
         </h1>
 
-        <p class="mt-6 max-w-lg text-base lg:text-lg leading-relaxed text-stone-700">
+        <p class="mt-6 max-w-lg text-base lg:text-lg leading-relaxed text-[#f3ede0]/85">
           代表は本業で法人営業を続けています。お話を伺うのも、作るのも代表です。専門用語は使わず、業務の言葉のままご相談ください。
         </p>
 
-        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-          <a href="/contact" class="px-7 py-4 rounded bg-[#1f3f6e] text-white font-bold transition-colors hover:bg-[#16305a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1f3f6e]">
+        <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4">
+          <a href="/contact" class="px-7 py-4 rounded bg-[#c0452a] text-white font-bold transition-colors hover:bg-[#a83a22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#13203a] focus-visible:ring-[#f3ede0]">
             無料で相談する
           </a>
-          <a href="/research" class="px-7 py-4 rounded border border-stone-400 text-stone-900 font-bold transition-colors hover:border-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1f3f6e]">
+          <a href="/research" class="px-7 py-4 rounded border border-[#f3ede0]/50 font-bold transition-colors hover:border-[#f3ede0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#13203a] focus-visible:ring-[#f3ede0]">
             無料リサーチを試す
           </a>
         </div>
-
-        <ul class="mt-10 max-w-lg border-t border-stone-300">
-          {topServices.map((s) => (
-            <li class="border-b border-stone-300">
-              <a href={s.href} class="flex flex-wrap items-baseline justify-between gap-x-4 py-3 hover:text-[#1f3f6e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f3f6e]">
-                <span class="font-bold">{s.title}</span>
-                <span class="text-sm text-stone-600">{s.price}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
 
-      {/* 実際に作った物の画面。写っている名前と金額は見本。お客様の画面は、掲載の許可を確かめてから使うこと */}
-      <div class="space-y-8">
-        <figure>
-          <a href="/works/scribe-daily-report" class="block border border-stone-300">
-            <img src="/works/hero-scribe.webp" alt="話した内容から日報を作る道具「SCRIBE」の画面" width="1600" height="600" class="block w-full h-auto" />
-          </a>
-          <figcaption class="mt-2 text-sm text-stone-600">話すと日報ができる道具。営業で日報を書いてきた経験から作りました。</figcaption>
-        </figure>
-        <figure class="hidden md:block">
-          <a href="/works/payroll-sheet-design" class="block border border-stone-300">
-            <img src="/works/hero-payroll.webp" alt="勤怠を入れると給与が計算される表の画面。名前と金額は見本" width="730" height="342" class="block w-full h-auto" />
-          </a>
-          <figcaption class="mt-2 text-sm text-stone-600">勤怠を入れると給与が出る表。名前と金額は見本です。</figcaption>
-        </figure>
-      </div>
+      <SitePreview />
+    </div>
+
+    <div class="container mx-auto px-6">
+      <ul class="grid md:grid-cols-3 md:gap-10 border-t border-[#f3ede0]/25 md:py-6">
+        {topServices.map((s) => (
+          <li class="border-b border-[#f3ede0]/25 md:border-0">
+            <a href={s.href} class="group flex md:block flex-wrap items-baseline justify-between gap-x-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f3ede0]">
+              <span class="block font-bold group-hover:underline underline-offset-4">{s.title}</span>
+              <span class="block text-sm text-[#f3ede0]/75">{s.price}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
   {/* 数字の帯。数字は動かさない */}
-  <section class="bg-[#faf8f4] text-stone-900">
+  <section class="bg-[#13203a] text-[#f3ede0]">
     <div class="container mx-auto px-6 pb-14 md:pb-16">
-      <dl class="grid md:grid-cols-3 gap-6 md:gap-10 border-t border-stone-300 pt-8">
+      <dl class="grid md:grid-cols-3 gap-6 md:gap-10 md:border-t border-[#f3ede0]/25 pt-8">
         <div class="flex flex-col-reverse justify-end">
-          <dt class="mt-1 text-sm text-stone-600">自社で作った道具。すべて実際に使っています</dt>
+          <dt class="mt-1 text-sm text-[#f3ede0]/75">自社で作った道具。すべて実際に使っています</dt>
           <dd class="text-3xl font-bold">6つ</dd>
         </div>
         <div class="flex flex-col-reverse justify-end">
-          <dt class="mt-1 text-sm text-stone-600">技術ブログの記事。ほぼ毎日更新しています</dt>
+          <dt class="mt-1 text-sm text-[#f3ede0]/75">技術ブログの記事。ほぼ毎日更新しています</dt>
           <dd class="text-3xl font-bold">300本以上</dd>
         </div>
         <div class="flex flex-col-reverse justify-end">
-          <dt class="mt-1 text-sm text-stone-600">ご相談とお見積り</dt>
+          <dt class="mt-1 text-sm text-[#f3ede0]/75">ご相談とお見積り</dt>
           <dd class="text-3xl font-bold">0円</dd>
         </div>
       </dl>
