@@ -1,0 +1,260 @@
+---
+// トップの最初の画面。Excelの表が、スクロールにつれてシステムの画面へ組み変わる（演出はこの1つだけ）。
+// 1件ずつの部品に「表での位置」と「画面での位置」を持たせ、--t（0〜1）で間をつなぐ。中身は架空の見本
+
+interface Props {
+  services: { title: string; price: string; href: string }[];
+}
+const { services } = Astro.props;
+
+const cols = ['受付', '手配中', '納品済'];
+const orders = [
+  { d: ['12/3', '12月3日'], c: ['ミホン商店', '見本商店'], p: ['段ボール(小)', '段ボール 小'], n: '200', s: ['済', 2] },
+  { d: ['12.4', '12月4日'], c: ['例題工業さま', '例題工業'], p: ['ラベル 白', 'ラベル 白'], n: '1500', s: ['手配中', 1] },
+  { d: ['4日', '12月4日'], c: ['みほん商店', '見本商店'], p: ['ダンボール大', '段ボール 大'], n: '80', s: ['TEL待ち', 0] },
+  { d: ['12/5', '12月5日'], c: ['仮名製作所', '仮名製作所'], p: ['緩衝材 ロール', '緩衝材 ロール'], n: '24', s: ['手配中？', 1] },
+  { d: ['12/5', '12月5日'], c: ['例題工業', '例題工業'], p: ['テープ透明', 'テープ 透明'], n: '360', s: ['納品ずみ', 2] },
+  { d: ['12/8?', '12月8日'], c: ['仮名製作所', '仮名製作所'], p: ['ラベル(黄)', 'ラベル 黄'], n: '500', s: ['↑と同じ', 1] },
+  { d: ['12/9', '12月9日'], c: ['サンプル堂', 'サンプル堂'], p: ['封筒 角2', '封筒 角2'], n: '1000', s: ['', 0] },
+];
+type XY = [number, number, number]; // x, y, 文字の大きさ
+
+const make = (m: boolean) => {
+  const W = m ? 360 : 1000;
+  const H = m ? 566 : 600;
+  const cx = m ? [20, 66, 156, 256, 300, 360] : [44, 160, 390, 640, 750, 1000];
+  const rowH = m ? 38 : 50;
+  const top = m ? 52 : 72;
+  const fs = m ? 12.5 : 19;
+  const seen = [0, 0, 0];
+  const total = [0, 1, 2].map((k) => orders.filter((o) => o.s[1] === k).length);
+  const headY = (k: number) => (m ? 52 + total.slice(0, k).reduce((a, b) => a + b * 58 + 30, 0) : 100);
+  const rows = orders.map((o, i) => {
+    const k = o.s[1] as number;
+    const at = seen[k]++;
+    const box0 = [cx[0], top + i * rowH, cx[5] - cx[0], rowH];
+    const box1 = m ? [14, headY(k) + 26 + at * 58, 332, 52] : [30 + k * 320, 140 + at * 146, 300, 132];
+    const cell = (c: number): XY => [cx[c] - cx[0] + (m ? 4 : 12), rowH / 2, fs];
+    const f = (from: XY, to: XY, a: string, b: string, bold = false, right = false) => ({ from, to, a, b, bold, right });
+    return {
+      k, i, box0, box1,
+      f: [
+        f(cell(0), m ? [12, 37, 11] : [20, 104, 16], o.d[0], o.d[1]),
+        f(cell(1), m ? [72, 37, 11] : [20, 66, 17], o.c[0], o.c[1]),
+        f(cell(2), m ? [12, 17, 14] : [20, 32, 23], o.p[0], o.p[1], true),
+        f(cell(3), m ? [316, 26, 17] : [278, 100, 28], o.n, Number(o.n).toLocaleString(), true, true),
+        f(cell(4), m ? [300, 26, 1] : [250, 32, 1], o.s[0] as string, ''),
+      ],
+    };
+  });
+  return { m, W, H, cx, rowH, top, fs, rows, headY, total };
+};
+const stages = [make(false), make(true)];
+const box = (a: number[], b: number[]) => `--x0:${a[0]};--y0:${a[1]};--w0:${a[2]};--h0:${a[3]};--x1:${b[0]};--y1:${b[1]};--w1:${b[2]};--h1:${b[3]}`;
+const pos = (a: XY, b: XY) => `--x0:${a[0]};--y0:${a[1]};--s0:${a[2]};--x1:${b[0]};--y1:${b[1]};--s1:${b[2]}`;
+const heads = ['日付', '得意先', '品名', '数', '状況'];
+---
+<section class="hero2 bg-slate-950 text-white" data-morph>
+  <div class="scene">
+    <div class="intro" data-intro>
+      <div class="container mx-auto flex h-full flex-col px-6">
+        <div class="md:my-auto md:w-[46%] lg:w-[42%]" data-words>
+          <p class="text-sm font-bold text-slate-300">ITパートナー</p>
+          <h1 class="mt-4 text-[2.1rem] sm:text-5xl md:text-[2.5rem] lg:text-5xl xl:text-6xl font-bold leading-tight sm:leading-tight md:leading-tight lg:leading-tight xl:leading-tight tracking-tight">
+            ホームページも<br />
+            システムもAIも<br />
+            作るところから<br />
+            使えるまで
+          </h1>
+          <p class="mt-6 max-w-md leading-relaxed text-slate-300 lg:text-lg">
+            weassistは、中小企業のホームページとシステムを作っています。営業の現場を続ける代表が、ご相談から制作、公開後の見守りまで、最後まで担当します。
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3 text-sm sm:text-base">
+            <a href="/contact" class="rounded-lg bg-blue-600 px-4 py-3.5 font-bold text-white transition-colors hover:bg-blue-500 sm:px-7 sm:py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">無料で相談する</a>
+            <a href="/research" class="rounded-lg border border-slate-500 px-4 py-3.5 font-bold text-white transition-colors hover:border-white sm:px-7 sm:py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">無料リサーチを試す</a>
+          </div>
+        </div>
+        <ul class="mt-8 hidden md:grid grid-cols-3 gap-10 border-t border-slate-700 pb-8 pt-5">
+          {services.map((s) => (
+            <li>
+              <a href={s.href} class="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                <span class="block font-bold underline-offset-4 group-hover:underline">{s.title}</span>
+                <span class="mt-0.5 block text-sm text-slate-400">{s.price}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <p class="after" data-after>同じ中身が、<br class="md:hidden" />ひと目で分かる画面に。</p>
+
+    <div class="camera">
+      {stages.map((st) => (
+        <div class={`stage ${st.m ? 'is-m' : 'is-d'}`} data-stage style={`--W:${st.W};aspect-ratio:${st.W}/${st.H}`} role="img" aria-label="Excelの受注表が、受付・手配中・納品済に分かれた画面へ変わる見本">
+          <div class="sheet">
+            {st.cx.slice(0, 5).map((x, c) => (
+              <>
+                <b class="abc" style={`--x:${x};--w:${st.cx[c + 1] - x};--h:${st.m ? 20 : 28};--f:${st.m ? 10 : 14}`}>{'ABCDE'[c]}</b>
+                <b class="th" style={`--x:${x};--y:${st.m ? 20 : 28};--w:${st.cx[c + 1] - x};--h:${st.m ? 32 : 44};--f:${st.fs}`}>{heads[c]}</b>
+                <i class="v" style={`--x:${x}`}></i>
+              </>
+            ))}
+            {Array.from({ length: Math.ceil((st.H - st.top) / st.rowH) }, (_, r) => (
+              <><i class="h" style={`--y:${st.top + r * st.rowH}`}></i><b class="num" style={`--y:${st.top + r * st.rowH};--h:${st.rowH};--w:${st.cx[0]};--f:${st.m ? 9 : 14}`}>{r + 2}</b></>
+            ))}
+          </div>
+          <div class="app">
+            <b class="bar" style={`--h:${st.m ? 40 : 68};--f:${st.m ? 15 : 24};--p:${st.m ? 14 : 30}`}>受注の一覧<span>7件</span></b>
+            {cols.map((c, k) => (
+              <b class={`col k${k}`} style={`--x:${st.m ? 14 : 30 + k * 320};--y:${st.headY(k)};--f:${st.m ? 12 : 18}`}>{c}<span>{st.total[k]}</span></b>
+            ))}
+          </div>
+          {st.rows.map((r) => (
+            <div class={`row k${r.k}`} data-row={r.i} style={box(r.box0, r.box1)}>
+              {r.f.map((f) => (
+                <span class:list={['f', { bold: f.bold, right: f.right, same: f.a === f.b }]} style={pos(f.from, f.to)}><span class="a">{f.a}</span><span class="b">{f.b}</span></span>
+              ))}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+    <p class="fine">画面の会社名と数は、架空の見本です。</p>
+  </div>
+</section>
+
+<style>
+  .scene { position: relative; padding: 5rem 0 3rem; }
+  .camera { margin: 3rem auto 0; width: 88vw; }
+  .after { display: none; }
+  .fine { margin-top: 1rem; text-align: center; font-size: 0.8rem; color: #94a3b8; }
+
+  .stage { --u: calc(100cqw / var(--W)); --t: 1; --g: 1; position: relative; width: 100%; overflow: hidden; background: #fff; color: #0f172a; }
+  .camera { container-type: inline-size; }
+  .is-d { display: none; }
+  @media (min-width: 768px) { .is-d { display: block; } .is-m { display: none; } }
+
+  .stage b, .stage i, .row, .f { position: absolute; font-style: normal; }
+  .sheet { position: absolute; inset: 0; opacity: calc(1 - var(--g) * 1.6); background: #fff; }
+  .app { position: absolute; inset: 0; opacity: calc(var(--g) * 1.6 - 0.6); background: #eef2f6; }
+  .abc, .th, .num { display: flex; align-items: center; justify-content: center; font-size: calc(var(--f) * var(--u)); font-weight: 400; }
+  .abc { left: calc(var(--x) * var(--u)); top: 0; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); background: #e6e6e6; color: #555; }
+  .th { left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); background: #ffe58a; font-weight: 700; }
+  .num { left: 0; top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); background: #e6e6e6; color: #555; }
+  .v { left: calc(var(--x) * var(--u)); top: 0; bottom: 0; width: 1px; background: #b9b9b9; }
+  .h { top: calc(var(--y) * var(--u)); left: 0; right: 0; height: 1px; background: #b9b9b9; }
+
+  .bar { left: 0; right: 0; top: 0; height: calc(var(--h) * var(--u)); padding: 0 calc(var(--p) * var(--u)); display: flex; align-items: center; justify-content: space-between; background: #0f172a; color: #fff; font-size: calc(var(--f) * var(--u)); }
+  .bar span { font-size: 0.75em; font-weight: 400; }
+  .col { left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); font-size: calc(var(--f) * var(--u)); }
+  .col span { margin-left: 0.6em; font-weight: 400; color: #475569; }
+  .col::before { content: ''; display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.5em; border-radius: 50%; background: var(--c); }
+  .k0 { --c: #c2410c; } .k1 { --c: #1d4ed8; } .k2 { --c: #15803d; }
+
+  .row {
+    --r: calc(1 - var(--t));
+    left: calc((var(--x0) * var(--r) + var(--x1) * var(--t)) * var(--u));
+    top: calc((var(--y0) * var(--r) + var(--y1) * var(--t)) * var(--u));
+    width: calc((var(--w0) * var(--r) + var(--w1) * var(--t)) * var(--u));
+    height: calc((var(--h0) * var(--r) + var(--h1) * var(--t)) * var(--u));
+    background: rgb(255 255 255 / calc(var(--t) * 6));
+    border-left: calc(var(--t) * 5 * var(--u)) solid var(--c);
+    box-shadow: 0 calc(var(--lift, 0) * 26px) calc(var(--lift, 0) * 40px) rgb(15 23 42 / calc(var(--lift, 0) * 0.35)), 0 1px 2px rgb(15 23 42 / calc(var(--t) * 0.16));
+    z-index: 1;
+  }
+  .f {
+    left: calc((var(--x0) * var(--r) + var(--x1) * var(--t)) * var(--u));
+    top: calc((var(--y0) * var(--r) + var(--y1) * var(--t)) * var(--u));
+    font-size: calc((var(--s0) * var(--r) + var(--s1) * var(--t)) * var(--u));
+    line-height: 1; white-space: nowrap; transform: translateY(-50%);
+  }
+  .a { opacity: calc(1 - var(--t) * 2); }
+  .b { position: absolute; left: 0; top: 0; opacity: calc(var(--t) * 2 - 1); }
+  .right { transform: translate(calc(var(--t) * -100%), -50%); }
+  .right .b { left: auto; right: 0; }
+  .same .a { opacity: 1; } .same .b { display: none; }
+  .bold { font-weight: calc(400 + var(--t) * 300); }
+
+  /* 動きのあるとき: 画面を固定し、斜めの表が正面を向いてから組み変わる */
+  .live { height: 320vh; }
+  .live .scene { position: sticky; top: 0; height: 100vh; height: 100svh; padding: 0; overflow: hidden; }
+  .live .intro { position: absolute; inset: 0; z-index: 3; padding-top: 3.5rem; }
+  .live .after { display: block; position: absolute; left: 0; right: 0; top: 13vh; text-align: center; font-size: clamp(1.5rem, 3.4vw, 3rem); font-weight: 900; letter-spacing: -0.03em; line-height: 1.25; opacity: 0; }
+  .live .camera { position: absolute; left: 50%; top: 56%; margin: 0; width: min(86vw, 112vh, 1180px); transform-origin: center; }
+  .live .fine { position: absolute; left: 0; right: 0; bottom: 2.5vh; margin: 0; opacity: 0; }
+  @media (max-width: 767px) { .live .camera { width: min(82vw, 38svh); top: 57%; } .live .after { top: 5.75rem; font-size: 1.4rem; } }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-morph]');
+    if (!root || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    root.classList.add('live');
+    const cam = root.querySelector<HTMLElement>('.camera')!;
+    const intro = root.querySelector<HTMLElement>('[data-intro]')!;
+    const after = root.querySelector<HTMLElement>('[data-after]')!;
+    const fine = root.querySelector<HTMLElement>('.fine')!;
+    const stages = [...root.querySelectorAll<HTMLElement>('[data-stage]')];
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-row]')];
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    const ease = (v: number) => (v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2);
+    const part = (p: number, a: number, b: number) => ease(clamp((p - a) / (b - a)));
+
+    let p = -1;
+    let raf = 0;
+    const goal = () => clamp(-root.getBoundingClientRect().top / (root.offsetHeight - innerHeight));
+    let offX = 0;
+    let offY = 0;
+    // 傾けた表の置き場所を、文章の実際の大きさから決める（どの画面幅でも重ならない）
+    const place = () => {
+      const phone = innerWidth < 768;
+      const keep = p;
+      p = 0; offX = 0; offY = 0;
+      draw();
+      const words = root.querySelector('[data-words]')!.getBoundingClientRect();
+      const sheet = cam.getBoundingClientRect();
+      if (phone) {
+        offX = innerWidth * 0.06;
+        offY = words.bottom + 28 - sheet.top;
+      } else {
+        offX = words.right + 32 - sheet.left;
+        offY = innerHeight * -0.1;
+      }
+      p = keep;
+      draw();
+    };
+    const draw = () => {
+      const flat = 1 - part(p, 0, 0.32);
+      const phone = innerWidth < 768;
+      // 最初は文章に重ならない所へ傾けて置く（パソコンは右、スマホは下）
+      const s = phone ? 1.05 : 0.74;
+      cam.style.transform = `translate(calc(-50% + ${offX * flat}px), calc(-50% + ${offY * flat}px)) perspective(1700px) rotateX(${36 * flat}deg) rotateZ(${-16 * flat}deg) scale(${1 + (s - 1) * flat})`;
+      const gone = clamp((p - 0.04) / 0.14);
+      intro.style.opacity = String(1 - gone);
+      intro.style.transform = `translateY(${-60 * gone}px)`;
+      intro.style.visibility = gone === 1 ? 'hidden' : 'visible';
+      const end = clamp((p - 0.82) / 0.08);
+      after.style.opacity = fine.style.opacity = String(end);
+      stages.forEach((el) => el.style.setProperty('--g', part(p, 0.38, 0.6).toFixed(4)));
+      rows.forEach((el) => {
+        const i = Number(el.dataset.row);
+        const t = part(p, 0.37 + i * 0.05, 0.53 + i * 0.05);
+        el.style.setProperty('--t', t.toFixed(4));
+        el.style.setProperty('--lift', Math.sin(Math.PI * t).toFixed(3));
+        el.style.zIndex = t > 0 && t < 1 ? '2' : '1';
+      });
+    };
+    const step = () => {
+      const d = goal() - p;
+      p += Math.abs(d) < 0.0004 ? d : d * 0.16;
+      draw();
+      raf = d !== 0 && Math.abs(d) >= 0.0004 && root.isConnected ? requestAnimationFrame(step) : 0;
+    };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(step); };
+    p = goal();
+    place();
+    addEventListener('scroll', wake, { passive: true });
+    addEventListener('resize', place);
+    document.addEventListener('astro:before-swap', () => { removeEventListener('scroll', wake); removeEventListener('resize', place); }, { once: true });
+  });
+</script>
