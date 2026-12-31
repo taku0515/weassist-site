@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import WorkCard from '../components/WorkCard.astro';
-import SitePreview from '../components/SitePreview.astro';
+import HeroMorph from '../components/HeroMorph.astro';
 import MiniIcon from '../components/MiniIcon.astro';
 import ExternalMark from '../components/ExternalMark.astro';
 import { getCollection } from 'astro:content';
@@ -137,69 +137,23 @@ const blogPosts = await getLatestBlogPosts();
   description="東京・浅草のweassistは、中小企業のホームページ制作（2万円から）・業務システム開発・AI導入を手がけます。営業の現場を続ける代表が、ご相談から制作、公開後の見守りまで一貫して担当。ご相談とお見積りは無料、競合5社の比較や営業先1社の下調べも初回無料です。"
 >
 
-  {/* 最初の画面 — つやのない紺の無地。光・グラデーション・点滅・自動で動く飾りは使わず、差し色は朱1色（design-system/pages/home.md） */}
-  <section class="bg-[#13203a] text-[#f3ede0]">
-    <div class="container mx-auto px-6 pt-14 pb-12 md:pt-20 md:pb-16 grid md:grid-cols-2 gap-12 lg:gap-16 items-center">
-
-      <div>
-        <p class="flex items-baseline gap-3">
-          <span class="text-xl font-bold tracking-tight">weassist</span>
-          <span class="text-sm text-[#f3ede0]/75">ITパートナー</span>
-        </p>
-
-        <h1 class="mt-8 text-[1.75rem] sm:text-4xl md:text-3xl lg:text-4xl xl:text-[2.75rem] font-bold leading-snug sm:leading-snug md:leading-snug lg:leading-snug xl:leading-snug">
-          ホームページは<br class="xl:hidden" />2万円から。<br />
-          社内のシステムも、<br />
-          同じ担当者が作ります。
-        </h1>
-
-        <p class="mt-6 max-w-lg text-base lg:text-lg leading-relaxed text-[#f3ede0]/85">
-          代表は本業で法人営業を続けています。お話を伺うのも、作るのも代表です。専門用語は使わず、業務の言葉のままご相談ください。
-        </p>
-
-        <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-4">
-          <a href="/contact" class="px-7 py-4 rounded bg-[#c0452a] text-white font-bold transition-colors hover:bg-[#a83a22] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#13203a] focus-visible:ring-[#f3ede0]">
-            無料で相談する
-          </a>
-          <a href="/research" class="px-7 py-4 rounded border border-[#f3ede0]/50 font-bold transition-colors hover:border-[#f3ede0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#13203a] focus-visible:ring-[#f3ede0]">
-            無料リサーチを試す
-          </a>
-        </div>
-      </div>
-
-      <SitePreview />
-    </div>
-
-    <div class="container mx-auto px-6">
-      <ul class="grid md:grid-cols-3 md:gap-10 border-t border-[#f3ede0]/25 md:py-6">
-        {topServices.map((s) => (
-          <li class="border-b border-[#f3ede0]/25 md:border-0">
-            <a href={s.href} class="group flex md:block flex-wrap items-baseline justify-between gap-x-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f3ede0]">
-              <span class="block font-bold group-hover:underline underline-offset-4">{s.title}</span>
-              <span class="block text-sm text-[#f3ede0]/75">{s.price}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
+  {/* 最初の画面。見た目の決まりは design-system/pages/home.md */}
+  <HeroMorph services={topServices} />
 
   {/* 数字の帯。数字は動かさない */}
-  <section class="bg-[#13203a] text-[#f3ede0]">
-    <div class="container mx-auto px-6 pb-14 md:pb-16">
-      <dl class="grid md:grid-cols-3 gap-6 md:gap-10 md:border-t border-[#f3ede0]/25 pt-8">
-        <div class="flex flex-col-reverse justify-end">
-          <dt class="mt-1 text-sm text-[#f3ede0]/75">自社で作った道具。すべて実際に使っています</dt>
-          <dd class="text-3xl font-bold">6つ</dd>
-        </div>
-        <div class="flex flex-col-reverse justify-end">
-          <dt class="mt-1 text-sm text-[#f3ede0]/75">技術ブログの記事。ほぼ毎日更新しています</dt>
-          <dd class="text-3xl font-bold">300本以上</dd>
-        </div>
-        <div class="flex flex-col-reverse justify-end">
-          <dt class="mt-1 text-sm text-[#f3ede0]/75">ご相談とお見積り</dt>
-          <dd class="text-3xl font-bold">0円</dd>
-        </div>
+  <section class="bg-slate-950 text-white">
+    <div class="container mx-auto px-6 py-12 md:py-16">
+      <dl class="grid md:grid-cols-3 gap-8 md:gap-10 border-t border-white/20 pt-10">
+        {[
+          ['6つ', '自社で作った道具。すべて実際に使っています'],
+          ['300本以上', '技術ブログの記事。ほぼ毎日更新しています'],
+          ['0円', 'ご相談とお見積り'],
+        ].map(([n, d]) => (
+          <div class="flex flex-col-reverse justify-end">
+            <dt class="mt-2 text-sm text-slate-400">{d}</dt>
+            <dd class="text-4xl font-black tracking-tight">{n}</dd>
+          </div>
+        ))}
       </dl>
     </div>
   </section>
