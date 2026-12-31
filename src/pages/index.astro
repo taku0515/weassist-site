@@ -129,6 +129,12 @@ const afterCare = [
 // ブログ（web.weassist.jp）の最新記事をビルド時に取得
 const blogPosts = await getLatestBlogPosts();
 
+// 技術マーキーに流すタグ（実際に使っている技術のみ）
+const techTags = [
+  'Python', 'Flask', 'Vue 3', 'Astro', 'PostgreSQL', 'Ollama',
+  'faster-whisper', 'VOICEVOX', 'ローカルLLM', 'RAG', 'Tailwind CSS',
+  'Cloudflare Pages', 'WordPress', 'Git',
+];
 ---
 
 
@@ -140,21 +146,29 @@ const blogPosts = await getLatestBlogPosts();
   {/* 最初の画面。見た目の決まりは design-system/pages/home.md */}
   <HeroMorph services={topServices} />
 
-  {/* 数字の帯。数字は動かさない */}
-  <section class="bg-slate-950 text-white">
-    <div class="container mx-auto px-6 py-12 md:py-16">
-      <dl class="grid md:grid-cols-3 gap-8 md:gap-10 border-t border-white/20 pt-10">
-        {[
-          ['6つ', '自社で作った道具。すべて実際に使っています'],
-          ['300本以上', '技術ブログの記事。ほぼ毎日更新しています'],
-          ['0円', 'ご相談とお見積り'],
-        ].map(([n, d]) => (
-          <div class="flex flex-col-reverse justify-end">
-            <dt class="mt-2 text-sm text-slate-400">{d}</dt>
-            <dd class="text-4xl font-black tracking-tight">{n}</dd>
-          </div>
+  <section class="bg-slate-950 border-y border-slate-800 relative overflow-hidden">
+    <div class="container mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-10 text-center">
+      <div>
+        <p class="text-4xl md:text-5xl font-black text-white tracking-tight"><span data-countup="6">6</span><span class="text-cyan-400 text-2xl ml-1">つ</span></p>
+        <p class="text-slate-400 text-sm mt-3 font-bold">自社開発プロダクト — すべて実運用中</p>
+      </div>
+      <div>
+        <p class="text-4xl md:text-5xl font-black text-white tracking-tight"><span data-countup="300">300</span><span class="text-cyan-400 text-3xl">+</span></p>
+        <p class="text-slate-400 text-sm mt-3 font-bold">技術ブログ記事 — AIパイプラインで毎日更新</p>
+      </div>
+      <div>
+        <p class="text-4xl md:text-5xl font-black text-white tracking-tight">¥0</p>
+        <p class="text-slate-400 text-sm mt-3 font-bold">ご相談・お見積り — 費用をかけずに検討開始</p>
+      </div>
+    </div>
+
+    <div class="border-t border-slate-800/80 py-4 overflow-hidden" aria-hidden="true">
+      {/* 同じ列を2回並べて -50% 移動でループ（スマホ・PC共通で自動的に流れる） */}
+      <div class="marquee flex gap-3 w-max">
+        {[...techTags, ...techTags].map((t) => (
+          <span class="px-4 py-1.5 rounded-full border border-slate-700/80 text-slate-400 text-xs font-mono whitespace-nowrap">{t}</span>
         ))}
-      </dl>
+      </div>
     </div>
   </section>
 
@@ -528,7 +542,16 @@ const blogPosts = await getLatestBlogPosts();
 </Layout>
 
 <style>
-  /* 1. スクロールで現れるセクション（PC限定。スマホは常に静的表示） */
+  /* 1. 技術タグのマーキー（同じ列を2回並べて -50% 移動でループ） */
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .marquee {
+    animation: marquee 35s linear infinite;
+  }
+
+  /* 2. スクロールで現れるセクション（PC限定。スマホは常に静的表示） */
   @media (min-width: 768px) {
     .reveal {
       opacity: 0;
@@ -541,7 +564,7 @@ const blogPosts = await getLatestBlogPosts();
     }
   }
 
-  /* 2. カードの段階表示（transform/opacityのみ = iOS安全。
+  /* 3. カードの段階表示（transform/opacityのみ = iOS安全。
         .js ゲートによりJS無効環境では最初から全表示） */
   :global(html.js) .stagger-item {
     opacity: 0;
@@ -555,10 +578,11 @@ const blogPosts = await getLatestBlogPosts();
   .stagger-group.revealed .stagger-item:nth-child(2) { transition-delay: 0.12s; }
   .stagger-group.revealed .stagger-item:nth-child(3) { transition-delay: 0.24s; }
 
-  /* 3. 透かしタイポグラフィ(.watermark)は全ページ共通のため global.css に定義 */
+  /* 4. 透かしタイポグラフィ(.watermark)は全ページ共通のため global.css に定義 */
 
   /* 動きを減らす設定のユーザーにはアニメーションを止める */
   @media (prefers-reduced-motion: reduce) {
+    .marquee { animation: none; }
     .reveal { opacity: 1; transform: none; transition: none; }
     :global(html.js) .stagger-item { opacity: 1; transform: none; transition: none; }
   }
@@ -597,5 +621,28 @@ const blogPosts = await getLatestBlogPosts();
     );
     document.querySelectorAll('.stagger-group').forEach((t) => inView.observe(t));
 
+    // 数字のカウントアップ（一度だけ・約1.2秒）
+    const countObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          countObserver.unobserve(entry.target);
+          const el = entry.target as HTMLElement;
+          const target = parseInt(el.dataset.countup ?? '0', 10);
+          const t0 = performance.now();
+          const DURATION = 1200;
+          const tick = (now: number) => {
+            const p = Math.min(1, (now - t0) / DURATION);
+            el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }
+      },
+      { threshold: 0.5 }
+    );
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll('[data-countup]').forEach((n) => countObserver.observe(n));
+    }
   });
 </script>
