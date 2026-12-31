@@ -149,11 +149,11 @@ const techTags = [
   <section class="bg-slate-950 border-y border-slate-800 relative overflow-hidden">
     <div class="container mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-10 text-center">
       <div>
-        <p class="text-4xl md:text-5xl font-black text-white tracking-tight"><span data-countup="6">6</span><span class="text-cyan-400 text-2xl ml-1">つ</span></p>
+        <p class="text-4xl md:text-5xl font-black text-white tracking-tight"><span data-countup="6" class="inline-block text-right tabular-nums" style="min-width:1ch">6</span><span class="text-cyan-400 text-2xl ml-1">つ</span></p>
         <p class="text-slate-400 text-sm mt-3 font-bold">自社開発プロダクト — すべて実運用中</p>
       </div>
       <div>
-        <p class="text-4xl md:text-5xl font-black text-white tracking-tight"><span data-countup="300">300</span><span class="text-cyan-400 text-3xl">+</span></p>
+        <p class="text-4xl md:text-5xl font-black text-white tracking-tight"><span data-countup="300" class="inline-block text-right tabular-nums" style="min-width:3ch">300</span><span class="text-cyan-400 text-3xl">+</span></p>
         <p class="text-slate-400 text-sm mt-3 font-bold">技術ブログ記事 — AIパイプラインで毎日更新</p>
       </div>
       <div>
@@ -621,28 +621,38 @@ const techTags = [
     );
     document.querySelectorAll('.stagger-group').forEach((t) => inView.observe(t));
 
-    // 数字のカウントアップ（一度だけ・約1.2秒）
-    const countObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          countObserver.unobserve(entry.target);
-          const el = entry.target as HTMLElement;
-          const target = parseInt(el.dataset.countup ?? '0', 10);
-          const t0 = performance.now();
-          const DURATION = 1200;
-          const tick = (now: number) => {
-            const p = Math.min(1, (now - t0) / DURATION);
-            el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
-            if (p < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        }
-      },
-      { threshold: 0.5 }
-    );
+    // 数字のカウントアップ。画面の下から4分の1より上に来たら数え始め、
+    // 画面の外へ出たら0に戻す（見ていない間に終わらせず、戻って来た時にもう一度動く）
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.querySelectorAll('[data-countup]').forEach((n) => countObserver.observe(n));
+      const DURATION = 2200;
+      const running = new Map<Element, number>();
+      const start = (el: HTMLElement) => {
+        if (running.has(el)) return;
+        const target = parseInt(el.dataset.countup ?? '0', 10);
+        const t0 = performance.now();
+        const tick = (now: number) => {
+          const p = Math.min(1, Math.max(0, (now - t0) / DURATION));
+          el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 2))));
+          if (p < 1) running.set(el, requestAnimationFrame(tick));
+        };
+        running.set(el, requestAnimationFrame(tick));
+      };
+      const startObserver = new IntersectionObserver(
+        (entries) => entries.forEach((e) => e.isIntersecting && start(e.target as HTMLElement)),
+        { rootMargin: '0px 0px -25% 0px', threshold: 1 }
+      );
+      const resetObserver = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) continue;
+          cancelAnimationFrame(running.get(e.target) ?? 0);
+          running.delete(e.target);
+          e.target.textContent = '0';
+        }
+      });
+      document.querySelectorAll('[data-countup]').forEach((n) => {
+        resetObserver.observe(n);
+        startObserver.observe(n);
+      });
     }
   });
 </script>
